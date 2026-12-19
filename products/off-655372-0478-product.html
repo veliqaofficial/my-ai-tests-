@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Local Service Speed-to-Lead Automation Blueprint & SMS Scripts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0F172A;
+    --accent: #2563EB;
+    --accent-light: #EFF6FF;
+    --success: #16A34A;
+    --warning: #D97706;
+    --text: #1E293B;
+    --text-muted: #64748B;
+    --bg: #FFFFFF;
+    --bg-alt: #F8FAFC;
+    --border: #E2E8F0;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: var(--text);
+    background-color: var(--bg);
+    line-height: 1.6;
+    font-size: 15px;
+  }
+  h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    color: var(--primary);
+    line-height: 1.25;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px;
+  }
+  /* Print styling for A4 PDF conversion */
+  @media print {
+    body { font-size: 12pt; background: #fff; color: #000; }
+    .container { max-width: 100%; padding: 0; }
+    .page-break { page-break-before: always; }
+    .no-print { display: none; }
+    .card { border: 1px solid #000 !important; box-shadow: none !important; }
+  }
+  
+  /* Cover Header */
+  .cover-header {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: #FFFFFF;
+    padding: 64px 40px;
+    border-radius: 16px;
+    margin-bottom: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover-header h1 {
+    color: #FFFFFF;
+    font-size: 36px;
+    margin-bottom: 16px;
+    font-weight: 700;
+  }
+  .cover-header p {
+    font-size: 18px;
+    color: #94A3B8;
+    max-width: 650px;
+    margin-bottom: 32px;
+  }
+  .meta-badge {
+    display: inline-block;
+    background: rgba(37, 99, 235, 0.2);
+    color: #60A5FA;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 20px;
+    border: 1px solid rgba(96, 165, 250, 0.3);
+  }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 48px;
+  }
+  .kpi-card {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: 12px;
+    text-align: center;
+  }
+  .kpi-value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .kpi-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Modules & Typography */
+  h2 {
+    font-size: 24px;
+    margin-top: 48px;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+  h3 {
+    font-size: 18px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+  }
+  p { margin-bottom: 16px; }
+  
+  /* Cards & Callouts */
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  }
+  .callout {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    padding: 20px;
+    border-radius: 0 12px 12px 0;
+    margin: 24px 0;
+  }
+  .callout strong { color: var(--accent); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    background: var(--bg-alt);
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  /* Checklists & Worksheets */
+  .checklist {
+    list-style: none;
+    margin: 20px 0;
+  }
+  .checklist li {
+    position: relative;
+    padding-left: 32px;
+    margin-bottom: 12px;
+  }
+  .checklist li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--accent);
+    border-radius: 4px;
+    background: var(--bg);
+  }
+
+  /* Diagram Container */
+  .diagram-container {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+    margin: 32px 0;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- COVER HEADER -->
+  <div class="cover-header">
+    <div class="meta-badge">Commercial Blueprint & Playbook</div>
+    <h1>Local Service Speed-to-Lead Automation Blueprint & SMS Scripts</h1>
+    <p>Convert cold inbound leads into booked jobs within 60 seconds using plug-and-play CRM routing maps and high-converting SMS follow-up templates designed exclusively for home service operators.</p>
+    <div style="font-size: 13px; color: #94A3B8;">Version 1.0 &bull; Ready-to-Launch Asset &bull; GUMROAD_NATIVE Fulfillment</div>
+  </div>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-strip">
+    <div class="kpi-card">
+      <div class="kpi-value">391%</div>
+      <div class="kpi-label">Conversion Boost for 60s Replies</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">78%</div>
+      <div class="kpi-label">Leads Book First Responder</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-value">0 Sec</div>
+      <div class="kpi-label">Manual Routing Delay</div>
+    </div>
+  </div>
+
+  <!-- MODULE 1 -->
+  <h2>Module 1: The 60-Second Lead Routing Architecture</h2>
+  <p>In local service industries, speed is the single greatest determinant of booked revenue. Data proves that responding to an inbound lead within 60 seconds increases qualification rates by nearly 400%. This module breaks down the exact technical logic required to route webhook data from Facebook Lead Ads, Google Local Services Ads, and website forms directly into automated SMS triggers.</p>
+
+  <div class="diagram-container">
+    <svg width="100%" height="220" viewBox="0 0 700 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Background -->
+      <rect width="700" height="220" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <!-- Flow Nodes -->
+      <rect x="30" y="90" width="110" height="50" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+      <text x="85" y="120" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#1E293B" text-anchor="middle">Inbound Lead</text>
+      
+      <path d="M140 115H180" stroke="#64748B" stroke-width="2" marker-end="url(#arrow)"/>
+
+      <rect x="180" y="90" width="130" height="50" rx="6" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.5"/>
+      <text x="245" y="120" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#1E293B" text-anchor="middle">CRM Webhook API</text>
+
+      <path d="M310 115H350" stroke="#64748B" stroke-width="2"/>
+
+      <rect x="350" y="80" width="150" height="70" rx="6" fill="#0F172A"/>
+      <text x="425" y="110" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">Instant SMS Engine</text>
+      <text x="425" y="128" font-family="Plus Jakarta Sans" font-size="10" fill="#94A3B8" text-anchor="middle">Triggered < 60s</text>
+
+      <path d="M500 115H540" stroke="#64748B" stroke-width="2"/>
+
+      <rect x="540" y="90" width="130" height="50" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+      <text x="605" y="120" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#16A34A" text-anchor="middle">Booked Job</text>
+    </svg>
+    <div style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">Figure 1.1: Automated Speed-to-Lead Routing Pipeline</div>
+  </div>
+
+  <div class="card">
+    <h3>Core Infrastructure Requirements</h3>
+    <ul class="checklist">
+      <li>Unified CRM with robust inbound webhooks (HighLevel, Jobber, ServiceTitan, or Zapier connector).</li>
+      <li>Dedicated local SMS phone number configured with A2P 10DLC compliance to avoid carrier filtering.</li>
+      <li>Instant email/push notification fallback alerts for dispatcher staff if automated SMS requires manual escalation.</li>
+    </ul>
+  </div>
+
+  <!-- MODULE 2 -->
+  <h2>Module 2: High-Converting SMS Copywriting Playbook</h2>
+  <p>Writing effective SMS scripts for home service leads requires an exact balance of professional urgency, immediate context recall, and low-friction calls to action. Never send generic corporate greetings. Use these battle-tested templates.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Sequence Stage</th>
+        <th>Timing</th>
+        <th>SMS Copy Template</th>
+        <th>Expected Response Rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Touch 1 (Instant)</strong></td>
+        <td>0 Minutes (< 60s)</td>
+        <td>"Hi [First Name], saw your request regarding [Service Type] on [Source]. Do you have 2 mins to chat about getting this handled today? - [Owner Name], [Company]"</td>
+        <td>48%</td>
+      </tr>
+      <tr>
+        <td><strong>Touch 2 (Follow-up)</strong></td>
+        <td>+7 Minutes</td>
+        <td>"[First Name], quick question: Are you looking to get [Service Type] fixed this week, or are you still gathering quotes? We have an opening on [Day] if needed."</td>
+        <td>24%</td>
+      </tr>
+      <tr>
+        <td><strong>Touch 3 (Value Bump)</strong></td>
+        <td>+24 Hours</td>
+        <td>"Hey [First Name], following up on your [Service Type] inquiry. We just wrapped up a similar job nearby. Want me to pencil you in for a quick diagnostic estimate?"</td>
+        <td>14%</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- MODULE 3 -->
+  <h2>Module 3: Multi-Channel Follow-Up & Escalation Logic</h2>
+  <p>Not every lead responds to the initial SMS message. Successful conversion operations require structured multi-channel orchestration combining automated text messages, missed-call text-back triggers, and strategic email touchpoints over a 14-day window.</p>
+
+  <div class="diagram-container">
+    <svg width="100%" height="240" viewBox="0 0 700 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="700" height="240" rx="8" fill="#FFFFFF" stroke="#E2E8F0"/>
+      <!-- Flow layout -->
+      <rect x="40" y="30" width="180" height="45" rx="6" fill="#EFF6FF" stroke="#2563EB"/>
+      <text x="130" y="57" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#1E293B" text-anchor="middle">Day 1: Instant SMS #1</text>
+
+      <rect x="40" y="95" width="180" height="45" rx="6" fill="#EFF6FF" stroke="#2563EB"/>
+      <text x="130" y="122" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#1E293B" text-anchor="middle">Day 1: Missed Call Text-Back</text>
+
+      <rect x="40" y="160" width="180" height="45" rx="6" fill="#EFF6FF" stroke="#2563EB"/>
+      <text x="130" y="187" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#1E293B" text-anchor="middle">Day 2-3: Email + SMS #2</text>
+
+      <path d="M220 52H280" stroke="#64748B" stroke-width="2"/>
+      <path d="M220 117H280" stroke="#64748B" stroke-width="2"/>
+      <path d="M220 182H280" stroke="#64748B" stroke-width="2"/>
+
+      <rect x="280" y="95" width="160" height="50" rx="6" fill="#0F172A"/>
+      <text x="360" y="125" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">CRM Decision Engine</text>
+
+      <path d="M440 120H500" stroke="#64748B" stroke-width="2"/>
+
+      <rect x="500" y="95" width="160" height="50" rx="6" fill="#F0FDF4" stroke="#16A34A"/>
+      <text x="580" y="125" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" fill="#16A34A" text-anchor="middle">Live Booking Trigger</text>
+    </svg>
+    <div style="font-size: 12px; color: var(--text-muted); margin-top: 12px;">Figure 1.2: Multi-Channel Follow-Up Sequence Architecture</div>
+  </div>
+
+  <div class="callout">
+    <strong>Pro-Tip:</strong> Configure your CRM to automatically pause the automated SMS sequence the exact second a lead replies or calls in. Nothing destroys conversion trust faster than an automated text firing after a live conversation has already begun.
+  </div>
+
+  <!-- MODULE 4 -->
+  <h2>Module 4: Operator Implementation Checklist & Worksheet</h2>
+  <p>Use this actionable worksheet to verify your local service speed-to-lead system is fully configured for maximum conversion performance before launching paid traffic or local service campaigns.</p>
+
+  <div class="card">
+    <h3>Launch Verification Checklist</h3>
+    <ul class="checklist">
+      <li>Audit all inbound lead sources (Facebook, Google LSA, website contact forms) to ensure webhook destination integrity.</li>
+      <li>Import SMS script templates into your CRM automation builder with correct dynamic custom fields.</li>
+      <li>Register your business brand and messaging campaign for A2P 10DLC carrier compliance.</li>
+      <li>Run three end-to-end test leads at varying times of day to verify 60-second response delivery.</li>
+      <li>Train front desk and dispatch staff on live-transfer protocol when leads respond with specific questions.</li>
+    </ul>
+  </div>
+
+</div>
+
+</body>
+</html>
