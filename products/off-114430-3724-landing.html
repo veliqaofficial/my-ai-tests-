@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Alternative Stack Builder & Migration Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0d14;
+            --bg-secondary: #131b2e;
+            --bg-card: #1a253f;
+            --accent: #00f2fe;
+            --accent-glow: rgba(0, 242, 254, 0.2);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #2a3a5e;
+            --success: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-primary); color: var(--text-main); line-height: 1.6; }
+        
+        .container { max-width: 900px; margin: 0 auto; padding: 4rem 2rem; }
+
+        hero { text-align: center; margin-bottom: 4rem; display: block; }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+        
+        h1 { font-size: 3rem; line-height: 1.2; margin-bottom: 1.5rem; background: linear-gradient(135deg, #fff 0%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .hero-sub { font-size: 1.25krem; color: var(--text-muted); max-width: 700px; margin: 0 auto 2.5rem auto; font-size: 1.2rem; }
+
+        .cta-btn { background: var(--accent); color: var(--bg-primary); font-family: 'Space Grotesk', sans-serif; font-weight: 700; padding: 1rem 2.5rem; border-radius: 8px; text-decoration: none; display: inline-block; font-size: 1.1rem; box-shadow: 0 0 30px var(--accent-glow); transition: transform 0.2s; }
+        .cta-btn:hover { transform: translateY(-2px); }
+
+        .section { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 16px; padding: 2.5rem; margin-bottom: 3rem; }
+        .section h2 { font-size: 2rem; margin-bottom: 1.5rem; color: var(--text-main); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        @media(max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } h1 { font-size: 2.2rem; } }
+
+        .box { background: var(--bg-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border); }
+        .box h3 { color: var(--accent); margin-bottom: 0.75rem; }
+
+        ul { list-style: none; }
+        li { margin-bottom: 0.75rem; color: var(--text-muted); position: relative; padding-left: 1.5rem; }
+        li::before { content: "•"; position: absolute; left: 0; color: var(--accent); font-weight: bold; font-size: 1.2rem; }
+
+        .pricing-card { background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-card) 100%); border: 2px solid var(--accent); border-radius: 20px; padding: 3rem; text-align: center; margin-top: 4rem; box-shadow: 0 0 50px var(--accent-glow); }
+        .price { font-family: 'Space Grotesk', sans-serif; font-size: 4rem; color: var(--text-main); margin: 1rem 0; }
+        .price span { font-size: 1.5rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <hero>
+            <h1>Stop Bleeding $2,500+/Month on Bloated Enterprise Software Stacks</h1>
+            <p class="hero-sub">The battle-tested recommendation engine and migration architecture designed for bootstrapped founders to slash SaaS overhead without sacrificing core functionality.</p>
+            <a href="#pricing" class="cta-btn">Access Builder Free</a>
+        </hero>
+
+        <div style="text-align: center; margin-bottom: 4rem;">
+            <svg viewBox="0 0 700 250" width="100%" height="auto" style="background: var(--bg-secondary); border-radius: 16px; border: 1px solid var(--border); padding: 20px;">
+                <text x="50" y="40" fill="#fff" font-family="Space Grotesk" font-size="20" font-weight="bold">Platform Architecture Preview</text>
+                <rect x="50" y="70" width="180" height="120" rx="10" fill="#1a253f" stroke="#2a3a5e"/>
+                <text x="70" y="105" fill="#f87171" font-family="Space Grotesk" font-size="16">Legacy Monoliths</text>
+                <text x="70" y="135" fill="#94a3b8" font-family="Plus Jakarta Sans" font-size="12">Salesforce, Zendesk</text>
+                <text x="70" y="155" fill="#94a3b8" font-family="Plus Jakarta Sans" font-size="12">HubSpot Enterprise</text>
+
+                <path d="M 250 130 L 330 130" stroke="#00f2fe" stroke-width="3" marker-end="url(#arrow)"/>
+                
+                <rect x="350" y="70" width="120" height="120" rx="10" fill="#00f2fe" fill-opacity="0.1" stroke="#00f2fe"/>
+                <text x="375" y="125" fill="#00f2fe" font-family="Space Grotesk" font-size="16" font-weight="bold">Engine</text>
+                <text x="370" y="150" fill="#fff" font-family="Plus Jakarta Sans" font-size="11">Mapping</text>
+
+                <path d="M 490 130 L 570 130" stroke="#00f2fe" stroke-width="3"/>
+
+                <rect x="500" y="70" width="150" height="120" rx="10" fill="#1a253f" stroke="#10b981"/>
+                <text x="520" y="105" fill="#10b981" font-family="Space Grotesk" font-size="16">Lean Alternatives</text>
+                <text x="520" y="135" fill="#94a3b8" font-family="Plus Jakarta Sans" font-size="12">Folk, Helpkit, Resend</text>
+            </svg>
+        </div>
+
+        <div class="section">
+            <h2>Who This Is For (And Not For)</h2>
+            <div class="grid-2">
+                <div class="box">
+                    <h3>Built For You If...</h3>
+                    <ul>
+                        <li>You run a bootstrapped SaaS, agency, or lean startup with $10k–$100k MRR.</li>
+                        <li>Your legacy software bills are climbing faster than your revenue growth.</li>
+                        <li>You have technical capability or an ops manager ready to execute a 14-day data migration.</li>
+                    </ul>
+                </div>
+                <div class="box" style="border-color: #f87171;">
+                    <h3 style="color: #f87171;">Not For You If...</h3>
+                    <ul>
+                        <li>You require rigid enterprise compliance SLAs (SOC2 Type III custom enterprise guarantees).</li>
+                        <li>Your team refuses to adapt to modern, highly composable web applications.</li>
+                        <li>You enjoy paying 5-figure annual retainers for unused feature bloat.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Complete Module Breakdown</h2>
+            <div class="grid-2">
+                <div class="box">
+                    <h3>01. Interactive Stack Builder</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Client-side matching algorithm that ingests your current software expenditures and outputs optimized, low-cost alternatives instantly.</p>
+                </div>
+                <div class="box">
+                    <h3>02. Migration Planner CSV</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Pre-formatted tabular schema compatible with Excel, Google Sheets, and Notion for dependency and timeline tracking.</p>
+                </div>
+                <div class="box">
+                    <h3>03. Risk Mitigation Framework</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Step-by-step documentation on preventing data loss, handling webhook cutovers, and maintaining zero customer downtime.</p>
+                </div>
+                <div class="box">
+                    <h3>04. Capital Reallocation Playbook</h3>
+                    <p style="color: var(--text-muted); font-size: 0.95rem;">Directly channel your recovered monthly savings into high-ROI user acquisition channels.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Transparent Limitations & Guarantee</h2>
+            <p><strong>Known Limitation:</strong> This tool does not feature automated direct API data-scraping from legacy monoliths (Salesforce/HubSpot). Manual data export and CSV input of your current tool utilization is required.</p>
+            <p style="margin-top: 1rem;"><strong>Zero Financial Risk:</strong> This resource is completely free, supported by software affiliate partnerships. You incur zero financial overhead to access the complete blueprint.</p>
+        </div>
+
+        <div id="pricing" class="pricing-card">
+            <h2>Instant Access Bundle</h2>
+            <p style="color: var(--text-muted);">Includes HTML Engine, CSV Migration Planner, & Markdown Documentation.</p>
+            <div class="price">$0 <span>/ Free</span></div>
+            <a href="https://gumroad.com" class="cta-btn">Get Instant Access Now</a>
+        </div>
+    </div>
+</body>
+</html>
