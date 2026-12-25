@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Veliqa V6.0 — Autonomous Revenue OS</title>
+<title>Veliqa V6.1 — Autonomous Revenue OS</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
   * { -webkit-tap-highlight-color: transparent; }
@@ -33,7 +33,7 @@
   <header class="flex items-center justify-between">
     <div>
       <div class="flex items-center gap-2">
-        <h1 class="text-lg font-extrabold tracking-tight text-emerald-400">Veliqa OS V6.0</h1>
+        <h1 class="text-lg font-extrabold tracking-tight text-emerald-400">Veliqa OS V6.1</h1>
         <span class="badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">$0/mo</span>
       </div>
       <p id="syncMeta" class="text-[11px] text-slate-400">Syncing live Activepieces tables...</p>
@@ -128,7 +128,7 @@
   <!-- ==================== TAB 3: LAUNCH / CUSTOM IDEA ==================== -->
   <section id="tab-launch" class="hidden space-y-3.5">
     <div class="card p-1.5 flex gap-1.5">
-      <button id="modeCustomBtn" class="mode-btn active" onclick="setLaunchMode('custom')">My Custom Idea (V6.0)</button>
+      <button id="modeCustomBtn" class="mode-btn active" onclick="setLaunchMode('custom')">My Custom Idea</button>
       <button id="modeRadarBtn" class="mode-btn" onclick="setLaunchMode('radar')">Approved Radar Idea</button>
     </div>
 
@@ -307,6 +307,7 @@
 const FLOW8_URL = 'https://cloud.activepieces.com/api/v1/webhooks/9mZY3Ss2eJzYbYUhElowd/sync';
 const FLOW7_URL = 'https://cloud.activepieces.com/api/v1/webhooks/BUHPe5gb8kwvZQD5RQ0GP';
 const FLOW1_URL = 'https://cloud.activepieces.com/api/v1/webhooks/ANrrpHBJwdVatAQHiizIr';
+const GEMINI_APP_URL = 'https://gemini.google.com/app';
 
 let DASH = { ideas: [], pending_approvals: [], post_queue: [], kpis: {}, quota: {} };
 let CURRENT_FILTER = 'ALL';
@@ -317,7 +318,7 @@ function showToast(msg, type) {
   el.textContent = msg;
   el.className = 'toast px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border ' +
     (type === 'err' ? 'bg-red-950/95 text-red-200 border-red-500/40' : 'bg-emerald-950/95 text-emerald-200 border-emerald-500/40');
-  setTimeout(() => el.classList.add('hidden'), 3200);
+  setTimeout(() => el.classList.add('hidden'), 3800);
 }
 
 function switchTab(id, btn) {
@@ -365,11 +366,11 @@ function renderPipeline() {
   };
 
   const flows = [
-    { name: 'Flow 2 — Strict Buyer Radar', sched: 'Daily 9:00 AM IST', next: minsUntil(9), badge: 'AUTO' },
-    { name: 'Flow 4 — Idea Hunter Lite', sched: 'Every 2d 10:00 AM IST', next: minsUntil(10), badge: 'AUTO' },
-    { name: 'Flow 3 — Daily Auto-Poster', sched: 'Daily 11:00 AM IST', next: minsUntil(11), badge: 'AUTO' },
-    { name: 'Flow 5 — Weekly Reality Review', sched: 'Sun 8:00 PM IST', next: 'Sun 20:00', badge: 'WEEKLY' },
-    { name: 'Flow 1 / 6 / 7 / 8 — Webhooks', sched: 'Instant API & Gumroad', next: 'LIVE', badge: 'ONLINE' }
+    { name: 'Flow 2 — Strict Buyer Radar', sched: 'Daily 9:00 AM IST', next: minsUntil(9) },
+    { name: 'Flow 4 — Idea Hunter Lite', sched: 'Every 2d 10:00 AM IST', next: minsUntil(10) },
+    { name: 'Flow 3 — Daily Auto-Poster', sched: 'Daily 11:00 AM IST', next: minsUntil(11) },
+    { name: 'Flow 5 — Weekly Reality Review', sched: 'Sun 8:00 PM IST', next: 'Sun 20:00' },
+    { name: 'Flow 1 / 6 / 7 / 8 — Webhooks', sched: 'Instant API & Gumroad', next: 'ONLINE' }
   ];
 
   document.getElementById('pipelineList').innerHTML = flows.map(f =>
@@ -425,6 +426,64 @@ function renderDashboard() {
   populateRadarSelect();
 }
 
+async function copyTextSafe(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }
+}
+
+async function buildInGemini(recordId, autoApprove) {
+  const item = (DASH.ideas || []).find(x => x.id === recordId);
+  if (!item) return;
+
+  const offerCode = item.offer_code || ('OFF-' + Date.now().toString().slice(-6));
+  const prompt = [
+    'Veliqa Revenue OS (Activepieces Project: "Tarun\'s Project", Folder: "V5.4 Revenue OS") — Track A Full Product Build & Auto-Schedule:',
+    '',
+    'IDEA DETAILS:',
+    '- Record ID: ' + item.id,
+    '- Offer Code: ' + offerCode,
+    '- Product Title: ' + item.idea_title,
+    '- Track: ' + (item.track || 'TRACK_A_PRODUCT'),
+    '- Monetization: ' + (item.monetization || '$19-$29 one-time Gumroad digital product'),
+    '- Buyer Pain: ' + (item.buyer_pain || 'N/A'),
+    '- Build Spec: ' + (item.build_spec || 'Create a high-converting 5-tab Excel/Google Sheets OS + PDF Playbook + $0 Free Lite Lead Magnet'),
+    '- Source Proof: ' + (item.source_url || 'N/A'),
+    '',
+    'EXECUTION STEPS (Android-only, $0/mo budget, Hinglish reply):',
+    '1. Is idea ka real sellable digital product + $0 Free Lite Lead Magnet banao aur GitHub (veliqaofficial/my-ai-tests- -> products/) me upload karo.',
+    '2. 5 unique high-converting Pinterest visuals generate karke GitHub (assets/) me upload karo.',
+    '3. Ready-to-paste Gumroad Paid Listing (+ 7-Day Guarantee), $0 Free Lead Magnet Listing, aur 48h Upsell Email do.',
+    '4. Activepieces MCP se 5-day unique marketing pins Post Queue me auto-schedule karo aur Ideas & Offers Log me status LIVE update karo.'
+  ].join('\n');
+
+  await copyTextSafe(prompt);
+  showToast('Brief copied! Gemini khul raha hai — bas Paste → Send karein.', 'ok');
+
+  if (autoApprove && item.status === 'NEW') {
+    fetch(FLOW8_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'update_idea_status', record_id: item.id, status: 'APPROVED', idea_title: item.idea_title })
+    }).then(() => loadDashboard(false)).catch(() => {});
+  }
+
+  setTimeout(() => {
+    window.open(GEMINI_APP_URL, '_blank');
+  }, 350);
+}
+
 function renderApprovalInbox() {
   const list = DASH.pending_approvals || [];
   document.getElementById('inboxCount').textContent = list.length;
@@ -433,11 +492,16 @@ function renderApprovalInbox() {
     box.innerHTML = '<div class="text-xs text-slate-400">Sabhi Radar ideas review ho chuke hain!</div>';
     return;
   }
-  box.innerHTML = list.map(item =>
-    '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">' +
+  box.innerHTML = list.map(item => {
+    const isTrackA = item.track === 'TRACK_A_PRODUCT';
+    const primaryBtn = isTrackA
+      ? '<button onclick="buildInGemini(\'' + item.id + '\', true)" class="flex-1 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-500/20">⚡ Build in Gemini</button>'
+      : '<button onclick="updateIdeaStatus(\'' + item.id + '\', \'APPROVED\', \'' + escAttr(item.idea_title) + '\')" class="flex-1 py-2 rounded-lg bg-sky-500 text-slate-950 font-extrabold text-xs">✓ Approve Track B</button>';
+
+    return '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">' +
       '<div class="flex items-start justify-between gap-2">' +
         '<div class="text-xs font-bold text-white leading-snug">' + esc(item.idea_title) + '</div>' +
-        '<span class="badge bg-sky-500/15 text-sky-300 shrink-0">' + (item.track === 'TRACK_A_PRODUCT' ? 'Track A' : 'Track B') + '</span>' +
+        '<span class="badge ' + (isTrackA ? 'bg-emerald-500/15 text-emerald-300' : 'bg-sky-500/15 text-sky-300') + ' shrink-0">' + (isTrackA ? 'Track A Paid' : 'Track B Auto') + '</span>' +
       '</div>' +
       '<div class="text-[11px] text-slate-400">' + esc(item.buyer_pain || item.monetization) + '</div>' +
       '<div class="flex items-center justify-between text-[10px] text-slate-400">' +
@@ -445,14 +509,14 @@ function renderApprovalInbox() {
         (item.demand_score ? '<span class="text-emerald-400 font-bold">Score ' + item.demand_score + '/10</span>' : '') +
       '</div>' +
       '<div class="flex gap-2 pt-1">' +
-        '<button onclick="updateIdeaStatus(\'' + item.id + '\', \'APPROVED\', \'' + escAttr(item.idea_title) + '\', true)" class="flex-1 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">✓ Approve &amp; Launch</button>' +
-        '<button onclick="updateIdeaStatus(\'' + item.id + '\', \'SKIPPED\', \'' + escAttr(item.idea_title) + '\', false)" class="px-3 py-1.5 rounded-lg bg-red-500/15 text-red-300 border border-red-500/30 font-bold text-xs">✕ Kill</button>' +
+        primaryBtn +
+        '<button onclick="updateIdeaStatus(\'' + item.id + '\', \'SKIPPED\', \'' + escAttr(item.idea_title) + '\')" class="px-3 py-2 rounded-lg bg-red-500/15 text-red-300 border border-red-500/30 font-bold text-xs">✕ Kill</button>' +
       '</div>' +
-    '</div>'
-  ).join('');
+    '</div>';
+  }).join('');
 }
 
-async function updateIdeaStatus(recordId, status, title, jumpLaunch) {
+async function updateIdeaStatus(recordId, status, title) {
   showToast('Updating ' + status + '...', 'ok');
   try {
     const r = await fetch(FLOW8_URL, {
@@ -464,13 +528,6 @@ async function updateIdeaStatus(recordId, status, title, jumpLaunch) {
     if (!d.ok) throw new Error('Update failed');
     showToast(status + ': ' + title.slice(0, 32), 'ok');
     await loadDashboard(false);
-    if (jumpLaunch) {
-      switchTab('launch');
-      setLaunchMode('radar');
-      const sel = document.getElementById('radarSelect');
-      sel.value = recordId;
-      prefillFromRadar();
-    }
   } catch (e) {
     showToast('Error: ' + e.message, 'err');
   }
@@ -497,6 +554,9 @@ function renderIdeas() {
     const stColor = i.status === 'LIVE' ? 'bg-emerald-500/15 text-emerald-300'
       : i.status === 'APPROVED' ? 'bg-sky-500/15 text-sky-300'
       : i.status === 'NEW' ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-700 text-slate-300';
+    const isTrackA = i.track === 'TRACK_A_PRODUCT';
+    const showGeminiBtn = isTrackA && i.status !== 'SKIPPED';
+
     const pinsHtml = (i.posts || []).length ? (
       '<div class="flex gap-2 overflow-x-auto pt-1">' +
       i.posts.map(p =>
@@ -512,24 +572,17 @@ function renderIdeas() {
       '<div class="flex items-start justify-between gap-2">' +
         '<div>' +
           '<div class="text-xs font-bold text-white leading-snug">' + esc(i.idea_title) + '</div>' +
-          '<div class="text-[10px] text-slate-400 mt-0.5">' + (i.track === 'TRACK_A_PRODUCT' ? 'Track A Paid' : 'Track B Auto') + ' · Age: <b>' + i.age_days + ' din</b> · Rev: <b class="text-emerald-400">$' + i.revenue_usd + '</b></div>' +
+          '<div class="text-[10px] text-slate-400 mt-0.5">' + (isTrackA ? 'Track A Paid' : 'Track B Auto') + ' · Age: <b>' + i.age_days + ' din</b> · Rev: <b class="text-emerald-400">$' + i.revenue_usd + '</b></div>' +
         '</div>' +
         '<span class="badge ' + stColor + ' shrink-0">' + esc(i.verdict || i.status) + '</span>' +
       '</div>' +
       '<div class="flex items-center justify-between text-[11px] bg-slate-900/80 rounded-lg px-2.5 py-1.5">' +
         '<span class="text-slate-300">Pins: <b class="text-emerald-400">' + i.posted_count + ' posted</b> / <b class="text-sky-300">' + i.queued_count + ' queued</b></span>' +
-        (i.status === 'APPROVED' ? '<button onclick="jumpLaunchFromIdea(\'' + i.id + '\')" class="text-emerald-400 font-bold">Launch →</button>' : '') +
+        (showGeminiBtn ? '<button onclick="buildInGemini(\'' + i.id + '\', true)" class="px-2.5 py-1 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold text-[11px]">⚡ Build in Gemini</button>' : '') +
       '</div>' +
       pinsHtml +
     '</div>';
   }).join('');
-}
-
-function jumpLaunchFromIdea(id) {
-  switchTab('launch');
-  setLaunchMode('radar');
-  document.getElementById('radarSelect').value = id;
-  prefillFromRadar();
 }
 
 function populateRadarSelect() {
@@ -823,7 +876,7 @@ function syncKitFallback() {
 
 function copyBox(id) {
   const txt = document.getElementById(id).value;
-  navigator.clipboard.writeText(txt);
+  copyTextSafe(txt);
   showToast('Copied to clipboard!', 'ok');
 }
 
