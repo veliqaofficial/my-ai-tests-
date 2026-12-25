@@ -2,174 +2,596 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Veliqa V5.5 — Android Revenue Command Center</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Veliqa V6.0 — Autonomous Revenue OS</title>
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
-  body { background: #0b1120; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
+  * { -webkit-tap-highlight-color: transparent; }
+  body { background: #070b14; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; padding-bottom: 84px; }
   .card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; }
-  .inp { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; color: #f8fafc; font-size: 14px; }
+  .inp { width: 100%; background: #0b1220; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; color: #f8fafc; font-size: 14px; }
   .inp:focus { outline: none; border-color: #10b981; }
-  .tab-btn { flex: 1; padding: 10px 8px; font-size: 13px; font-weight: 600; border-radius: 10px; color: #94a3b8; transition: all .15s; }
-  .tab-btn.active { background: #10b981; color: #052e16; }
-  .pin-thumb { width: 48px; height: 64px; object-fit: cover; border-radius: 8px; background: #1e293b; border: 1px solid #334155; flex-shrink: 0; }
+  .bnav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(11,17,32,0.96); backdrop-filter: blur(12px); border-top: 1px solid #1e293b; z-index: 50; }
+  .bnav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px 4px 10px; font-size: 10px; font-weight: 600; color: #94a3b8; gap: 3px; }
+  .bnav-btn.active { color: #10b981; }
+  .bnav-btn.active .bnav-ico { background: rgba(16,185,129,0.16); color: #34d399; }
+  .bnav-ico { width: 32px; height: 26px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 15px; transition: all .15s; }
+  .pin-thumb { width: 52px; height: 68px; object-fit: cover; border-radius: 8px; background: #1e293b; border: 1px solid #334155; flex-shrink: 0; }
+  .chip { padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 600; background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+  .chip.active { background: #10b981; color: #052e16; border-color: #10b981; }
+  .mode-btn { flex: 1; padding: 9px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; color: #94a3b8; transition: all .15s; }
+  .mode-btn.active { background: #10b981; color: #052e16; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: .02em; }
+  .toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 90; max-width: 92vw; }
 </style>
 </head>
-<body class="min-h-screen pb-16">
-<div class="max-w-lg mx-auto px-4 pt-5 space-y-4">
+<body class="min-h-screen">
+<div id="toast" class="toast hidden px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border"></div>
 
+<div class="max-w-lg mx-auto px-3.5 pt-4 space-y-4">
+  <!-- HEADER -->
   <header class="flex items-center justify-between">
     <div>
-      <h1 class="text-xl font-bold text-emerald-400">Veliqa V5.5 Command Center</h1>
-      <p class="text-xs text-slate-400">Android-Only · $0 Stack · 5-Day Unique Pin Scheduler</p>
+      <div class="flex items-center gap-2">
+        <h1 class="text-lg font-extrabold tracking-tight text-emerald-400">Veliqa OS V6.0</h1>
+        <span class="badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">$0/mo</span>
+      </div>
+      <p id="syncMeta" class="text-[11px] text-slate-400">Syncing live Activepieces tables...</p>
     </div>
-    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LIVE</span>
+    <button onclick="loadDashboard(true)" id="refreshBtn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200">
+      ↻ Sync
+    </button>
   </header>
 
-  <nav class="card p-1.5 flex gap-1">
-    <button class="tab-btn active" onclick="switchTab('launch', this)">Track A Launch</button>
-    <button class="tab-btn" onclick="switchTab('gumroad', this)">Gumroad Kit</button>
-    <button class="tab-btn" onclick="switchTab('instant', this)">Instant Post</button>
-  </nav>
+  <!-- ==================== TAB 1: OVERVIEW ==================== -->
+  <section id="tab-overview" class="space-y-3.5">
+    <!-- KPI GRID -->
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="card p-3.5">
+        <div class="text-[11px] text-slate-400">Active Ideas</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpiActive" class="text-2xl font-extrabold text-white">—</span>
+          <span id="kpiActiveSub" class="text-[11px] text-emerald-400">Live / Approved</span>
+        </div>
+      </div>
+      <div class="card p-3.5">
+        <div class="text-[11px] text-slate-400">Post Queue</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpiPosts" class="text-2xl font-extrabold text-sky-400">—</span>
+          <span id="kpiPostsSub" class="text-[11px] text-slate-400">Posted / Queued</span>
+        </div>
+      </div>
+      <div class="card p-3.5">
+        <div class="text-[11px] text-slate-400">Pending Approvals</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpiPending" class="text-2xl font-extrabold text-amber-400">—</span>
+          <span class="text-[11px] text-slate-400">NEW Radar</span>
+        </div>
+      </div>
+      <div class="card p-3.5">
+        <div class="text-[11px] text-slate-400">Revenue (Gumroad)</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpiRev" class="text-2xl font-extrabold text-emerald-400">$0</span>
+          <span id="kpiSalesSub" class="text-[11px] text-slate-400">0 sales</span>
+        </div>
+      </div>
+    </div>
 
-  <!-- TAB 1: TRACK A LAUNCH & 5-DAY UNIQUE PIN SCHEDULER -->
-  <section id="tab-launch" class="space-y-4">
+    <!-- $0 FREE QUOTA BAR -->
+    <div class="card p-3.5 space-y-2">
+      <div class="flex items-center justify-between text-xs">
+        <span class="font-bold text-slate-200">Activepieces Free Quota (1,000/mo)</span>
+        <span id="quotaText" class="font-mono text-emerald-400">—</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+        <div id="quotaBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 rounded-full transition-all" style="width:6%"></div>
+      </div>
+      <div class="flex justify-between text-[11px] text-slate-400">
+        <span>GitHub Pages: Unlimited ($0)</span>
+        <span>Cloudflare / Gumroad: $0 fixed</span>
+      </div>
+    </div>
+
+    <!-- 8-FLOW PIPELINE + NEXT IST RUN COUNTDOWN -->
+    <div class="card p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">8-Flow Autonomous Pipeline</h2>
+        <span id="istClock" class="text-[11px] font-mono text-emerald-400">IST</span>
+      </div>
+      <div id="pipelineList" class="space-y-1.5 text-xs"></div>
+    </div>
+
+    <!-- APPROVAL INBOX -->
+    <div class="card p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-300">Approval Inbox (NEW Ideas)</h2>
+        <span id="inboxCount" class="badge bg-amber-500/15 text-amber-300">0</span>
+      </div>
+      <div id="approvalInbox" class="space-y-2.5">
+        <div class="text-xs text-slate-400">Loading pending ideas...</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== TAB 2: IDEAS TRACKER ==================== -->
+  <section id="tab-ideas" class="hidden space-y-3">
+    <div class="flex gap-1.5 overflow-x-auto pb-1">
+      <button class="chip active" onclick="filterIdeas('ALL', this)">All</button>
+      <button class="chip" onclick="filterIdeas('ACTIVE', this)">Active</button>
+      <button class="chip" onclick="filterIdeas('LIVE', this)">LIVE</button>
+      <button class="chip" onclick="filterIdeas('APPROVED', this)">Approved</button>
+      <button class="chip" onclick="filterIdeas('NEW', this)">New</button>
+    </div>
+    <div id="ideasList" class="space-y-3"></div>
+  </section>
+
+  <!-- ==================== TAB 3: LAUNCH / CUSTOM IDEA ==================== -->
+  <section id="tab-launch" class="hidden space-y-3.5">
+    <div class="card p-1.5 flex gap-1.5">
+      <button id="modeCustomBtn" class="mode-btn active" onclick="setLaunchMode('custom')">My Custom Idea (V6.0)</button>
+      <button id="modeRadarBtn" class="mode-btn" onclick="setLaunchMode('radar')">Approved Radar Idea</button>
+    </div>
+
+    <!-- RADAR PICKER (only in radar mode) -->
+    <div id="radarPickerBox" class="card p-3.5 space-y-2 hidden">
+      <label class="text-xs font-bold text-emerald-400 block">Select Approved / Live Radar Idea</label>
+      <select id="radarSelect" class="inp text-xs" onchange="prefillFromRadar()"></select>
+    </div>
+
+    <!-- PRODUCT DETAILS -->
     <div class="card p-4 space-y-3">
-      <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wide">1. Product &amp; Funnel Links</h2>
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">1. Product &amp; Funnel Setup</h2>
+        <span id="launchModeBadge" class="badge bg-emerald-500/15 text-emerald-300">Flow 8 AI Kit + Queue</span>
+      </div>
       <div>
-        <label class="text-xs text-slate-400 block mb-1">Product Title</label>
-        <input id="idea_title" class="inp" placeholder="e.g. Micro-SaaS Operations Ledger" />
+        <label class="text-[11px] text-slate-400 block mb-1">Product / Idea Title *</label>
+        <input id="idea_title" class="inp" placeholder="e.g. SaaS Alternative Stack Builder OS" />
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="text-xs text-slate-400 block mb-1">Offer Code</label>
-          <input id="offer_code" class="inp" placeholder="OFF-202601" />
+          <label class="text-[11px] text-slate-400 block mb-1">Offer Code (auto if blank)</label>
+          <input id="offer_code" class="inp" placeholder="OFF-114430" />
         </div>
         <div>
-          <label class="text-xs text-slate-400 block mb-1">Price (USD)</label>
+          <label class="text-[11px] text-slate-400 block mb-1">Price (USD)</label>
           <input id="price_usd" type="number" class="inp" value="19" />
         </div>
       </div>
+
+      <!-- DIRECT PRODUCT FILE UPLOAD (Custom Mode) -->
+      <div id="productFileBox" class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold text-sky-300">Product File (PDF / XLSX / ZIP) — Phone Upload</span>
+          <label class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-bold cursor-pointer">
+            Upload File
+            <input type="file" id="productFileInput" class="hidden" accept=".pdf,.xlsx,.xls,.csv,.zip,.txt" onchange="uploadProductFile(this)" />
+          </label>
+        </div>
+        <input id="product_file_url" class="inp text-xs py-1.5" placeholder="Auto-filled GitHub URL ya existing file link" />
+        <div id="productUploadStatus" class="text-[11px] text-slate-400 hidden"></div>
+      </div>
+
       <div>
-        <label class="text-xs text-slate-400 block mb-1">Paid Gumroad URL (Days 1, 3, 5)</label>
+        <label class="text-[11px] text-slate-400 block mb-1">Paid Gumroad URL (Days 1, 3, 5)</label>
         <input id="gumroad_url" class="inp" placeholder="https://veliqaailab.gumroad.com/l/..." />
       </div>
       <div>
-        <label class="text-xs text-emerald-400 block mb-1">$0 Free Lead Magnet URL (Optional — Routes Days 2 &amp; 4)</label>
+        <label class="text-[11px] text-emerald-400 block mb-1">$0 Free Lead Magnet URL (Optional — Routes Days 2 &amp; 4)</label>
         <input id="free_lead_magnet_url" class="inp" placeholder="https://veliqaailab.gumroad.com/l/free-lite..." />
       </div>
       <div>
-        <label class="text-xs text-slate-400 block mb-1">Target Buyer</label>
-        <input id="target_audience" class="inp" placeholder="Solo founders / wedding photographers" />
+        <label class="text-[11px] text-slate-400 block mb-1">Target Buyer</label>
+        <input id="target_audience" class="inp" placeholder="Small teams, solo founders, freelancers" />
       </div>
       <div>
-        <label class="text-xs text-slate-400 block mb-1">What's Included (Summary)</label>
-        <textarea id="product_summary" rows="2" class="inp" placeholder="5-Tab Sheets + Excel OS, PDF Playbook, Notion CSVs..."></textarea>
+        <label class="text-[11px] text-slate-400 block mb-1">Core Buyer Pain</label>
+        <input id="buyer_pain" class="inp" placeholder="Overpaying $200+/mo for bloated SaaS subscriptions" />
+      </div>
+      <div>
+        <label class="text-[11px] text-slate-400 block mb-1">What's Included (Summary)</label>
+        <textarea id="product_summary" rows="2" class="inp" placeholder="5-Tab Excel + Google Sheets OS, PDF Playbook, Cancellation Scripts..."></textarea>
       </div>
     </div>
 
+    <!-- 5 PHONE VISUALS + DATES -->
     <div class="card p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wide">2. 5 Unique Pins &amp; Fixed Dates</h2>
-        <span id="uniqueBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0 / 5 unique</span>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">2. 5 Phone Visuals &amp; Schedule</h2>
+        <span id="uniqueBadge" class="badge bg-slate-800 text-slate-300">0 / 5 unique</span>
       </div>
       <div>
-        <label class="text-xs text-slate-400 block mb-1">Start Date (Auto-fills 5 consecutive days)</label>
+        <label class="text-[11px] text-slate-400 block mb-1">Start Date (Auto-fills 5 days)</label>
         <input id="start_date" type="date" class="inp" onchange="fillDates()" />
       </div>
       <div id="dupWarn" class="hidden text-xs bg-amber-500/15 border border-amber-500/30 text-amber-300 rounded-xl p-2.5">
-        Duplicate image URL detected! Har din alag Pin image daalein taaki Pinterest reach drop na ho.
+        Duplicate image detected! Har din alag visual upload karein taaki Pinterest reach drop na ho.
       </div>
-      <div id="pinSlots" class="space-y-3"></div>
+      <div id="pinSlots" class="space-y-2.5"></div>
     </div>
 
-    <button id="submitBtn" onclick="submitTrackA()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20">
-      Submit &amp; Lock 5-Day Schedule (Flow 7)
-    </buttto>
+    <button id="submitBtn" onclick="submitLaunch()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20">
+      Generate Listing Kit &amp; Auto-Schedule 5 Days
+    </button>
     <div id="launchStatus" class="hidden text-xs rounded-xl p-3"></div>
   </section>
 
-  <!-- TAB 2: GUMROAD LISTING & 90% CONVERSION KIT -->
-  <section id="tab-gumroad" class="hidden space-y-4">
-    <div class="card p-4 space-y-3">
-      <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wide">Gumroad Quick-Copy Kit</h2>
-      <p class="text-xs text-slate-400">Gumroad public API product creation allow nahi karta — yahan se 1-tap copy karke 60 sec me listing publish karein, phir URL Tab 1 me paste karein.</p>
-      <button onclick="copyListing('paid')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700">
-        Copy Paid Product Listing (+ 7-Day Refund Guarantee)
-      </button>
-      <button onclick="copyListing('free')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-emerald-500/30">
-        Copy $0 Free Lead Magnet Listing + 48h Upsell Email
-      </button>
-      <div id="copyToast" class="hidden text-xs text-emerald-400 font-semibold">Copied to clipboard!</div>
-    </div>
-
-    <div class="card p-4 space-y-2.5">
-      <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wide">Pre-Publish 90% Conversion Checklist</h2>
-      <label class="flex items-start gap-2.5 text-xs text-slate-300"><input type="checkbox" class="mt-0.5 accent-emerald-500"><span>4–5 crisp annotated product screenshots uploaded on Gumroad cover</span></label>
-      <label class="flex items-start gap-2.5 text-xs text-slate-300"><input type="checkbox" class="mt-0.5 accent-emerald-500"><span>$0 Free Lite Lead Magnet live + Gumroad 48h Upsell Workflow ON</span></label>
-      <label class="flex items-start gap-2.5 text-xs text-slate-300"><input type="checkbox" class="mt-0.5 accent-emerald-500"><span>7-Day No-Questions Refund Guarantee + format badges added</span></label>
-      <label class="flex items-start gap-2.5 text-xs text-slate-300"><input type="checkbox" class="mt-0.5 accent-emerald-500"><span>Gumroad Settings &rarr; Advanced &rarr; Ping set to Flow 6 webhook</span></label>
-    </div>
-  </section>
-
-  <!-- TAB 3: INSTANT SINGLE POST (FLOW 1) -->
-  <section id="tab-instant" class="hidden space-y-4">
+  <!-- ==================== TAB 4: INSTANT MULTI-POST ==================== -->
+  <section id="tab-instant" class="hidden space-y-3.5">
     <div class="card p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wide">Instant Multi-Channel Post</h2>
-        <span id="bskyCount" class="text-xs font-mono text-slate-400">0 / 295</span>
+        <h2 class="text-xs font-bold uppercase tracking-wider text-sky-300">Instant 3-Channel Post (Flow 1)</h2>
+        <span id="bskyCount" class="text-xs font-mono text-emerald-400">0 / 295</span>
       </div>
-      <input id="inst_title" class="inp" placeholder="Pin & Post Title (max 95 chars)" oninput="updateBskyCount()" />
-      <textarea id="inst_desc" rows="3" class="inp" placeholder="Short description (combined title+desc <= 295 chars)" oninput="updateBskyCount()"></textarea>
+      <p class="text-[11px] text-slate-400">Pinterest + Bluesky + Telegram ek saath publish karein. Direct phone gallery se image upload karein.</p>
+      <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-900 border border-slate-800">
+        <img id="instThumb" class="pin-thumb" alt="Preview" src="" onerror="this.style.opacity=0.25" onload="this.style.opacity=1" />
+        <div class="flex-1 space-y-1.5">
+          <label class="inline-block px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold cursor-pointer">
+            📷 Phone Gallery Upload
+            <input type="file" id="instFileInput" class="hidden" accept="image/*" onchange="uploadInstantImage(this)" />
+          </label>
+          <input id="inst_img" class="inp text-xs py-1.5" placeholder="Ya Public HTTPS Image URL paste karein" oninput="document.getElementById('instThumb').src=this.value.trim()" />
+        </div>
+      </div>
+      <input id="inst_title" class="inp" placeholder="Pin &amp; Post Title (max 95 chars)" oninput="updateBskyCount()" />
+      <textarea id="inst_desc" rows="3" class="inp" placeholder="Short buyer-focused caption (Title + Desc <= 295 chars for Bluesky)" oninput="updateBskyCount()"></textarea>
       <input id="inst_link" class="inp" placeholder="Destination URL (Gumroad or Free Tool)" />
-      <input id="inst_img" class="inp" placeholder="Public HTTPS Pin Image URL (.png/.jpg)" />
-      <button id="instBtn" onclick="sendInstant()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm">
-        Publish Now (Pinterest + Bluesky + Telegram)
+      <button id="instBtn" onclick="sendInstant()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm">
+        Publish Live Now (Pinterest + Bluesky + Telegram)
       </button>
       <div id="instStatus" class="hidden text-xs rounded-xl p-3"></div>
     </div>
   </section>
 
+  <!-- ==================== TAB 5: GUMROAD KIT ==================== -->
+  <section id="tab-kit" class="hidden space-y-3.5">
+    <div class="card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">1-Tap Gumroad Launch Kit</h2>
+        <span id="kitBadge" class="badge bg-slate-800 text-slate-300">Live Template</span>
+      </div>
+      <p class="text-[11px] text-slate-400">Gumroad public API product creation allow nahi karta — yahan se 1-tap copy karke 60 sec me publish karein.</p>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-bold text-slate-200">Paid Product Listing (+ 7-Day Guarantee)</span>
+          <button onclick="copyBox('kitPaidBox')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Copy Paid</button>
+        </div>
+        <textarea id="kitPaidBox" rows="5" class="inp text-xs"></textarea>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-bold text-emerald-300">$0 Free Lead Magnet Listing</span>
+          <button onclick="copyBox('kitFreeBox')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">Copy Free</button>
+        </div>
+        <textarea id="kitFreeBox" rows="4" class="inp text-xs"></textarea>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-bold text-sky-300">48h Gumroad Workflow Upsell Email</span>
+          <button onclick="copyBox('kitEmailBox')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[11px] font-bold">Copy Email</button>
+        </div>
+        <textarea id="kitEmailBox" rows="4" class="inp text-xs"></textarea>
+      </div>
+    </div>
+
+    <div class="card p-4 space-y-2.5">
+      <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">90% Conversion Pre-Publish Checklist</h2>
+      <div id="checklistBox" class="space-y-2 text-xs text-slate-300"></div>
+    </div>
+  </section>
 </div>
 
+<!-- FIXED 5-TAB BOTTOM NAVIGATION -->
+<nav class="bnav">
+  <div class="max-w-lg mx-auto flex">
+    <button class="bnav-btn active" data-tab="overview" onclick="switchTab('overview', this)">
+      <span class="bnav-ico">📊</span><span>Overview</span>
+    </button>
+    <button class="bnav-btn" data-tab="ideas" onclick="switchTab('ideas', this)">
+      <span class="bnav-ico">💡</span><span>Ideas</span>
+    </button>
+    <button class="bnav-btn" data-tab="launch" onclick="switchTab('launch', this)">
+      <span class="bnav-ico">🚀</span><span>Launch</span>
+    </button>
+    <button class="bnav-btn" data-tab="instant" onclick="switchTab('instant', this)">
+      <span class="bnav-ico">⚡</span><span>Instant</span>
+    </button>
+    <button class="bnav-btn" data-tab="kit" onclick="switchTab('kit', this)">
+      <span class="bnav-ico">📋</span><span>Kit</span>
+    </button>
+  </div>
+</nav>
+
 <script>
+const FLOW8_URL = 'https://cloud.activepieces.com/api/v1/webhooks/9mZY3Ss2eJzYbYUhElowd/sync';
 const FLOW7_URL = 'https://cloud.activepieces.com/api/v1/webhooks/BUHPe5gb8kwvZQD5RQ0GP';
 const FLOW1_URL = 'https://cloud.activepieces.com/api/v1/webhooks/ANrrpHBJwdVatAQHiizIr';
 
+let DASH = { ideas: [], pending_approvals: [], post_queue: [], kpis: {}, quota: {} };
+let CURRENT_FILTER = 'ALL';
+let LAUNCH_MODE = 'custom';
+
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl border ' +
+    (type === 'err' ? 'bg-red-950/95 text-red-200 border-red-500/40' : 'bg-emerald-950/95 text-emerald-200 border-emerald-500/40');
+  setTimeout(() => el.classList.add('hidden'), 3200);
+}
+
 function switchTab(id, btn) {
-  ['launch', 'gumroad', 'instant'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== id));
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
+  ['overview', 'ideas', 'launch', 'instant', 'kit'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== id);
+  });
+  document.querySelectorAll('.bnav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  if (id === 'kit') syncKitFallback();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function getIstDate() {
+  return new Date(Date.now() + 5.5 * 3600 * 1000);
 }
 
 function isoDateOffset(baseStr, days) {
-  const d = baseStr ? new Date(baseStr + 'T00:00:00Z') : new Date(Date.now() + 5.5 * 3600 * 1000);
+  const d = baseStr ? new Date(baseStr + 'T00:00:00Z') : getIstDate();
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
+}
+
+function relativeLabel(iso) {
+  if (!iso) return '';
+  const today = getIstDate().toISOString().slice(0, 10);
+  const diff = Math.round((Date.parse(iso + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
+  if (diff === 0) return 'Aaj';
+  if (diff === 1) return 'Kal';
+  if (diff > 1) return diff + ' din baad';
+  return Math.abs(diff) + ' din pehle';
+}
+
+function renderPipeline() {
+  const ist = getIstDate();
+  const hh = String(ist.getUTCHours()).padStart(2, '0');
+  const mm = String(ist.getUTCMinutes()).padStart(2, '0');
+  document.getElementById('istClock').textContent = hh + ':' + mm + ' IST';
+
+  const minsUntil = (targetH) => {
+    const curMin = ist.getUTCHours() * 60 + ist.getUTCMinutes();
+    let diff = targetH * 60 - curMin;
+    if (diff <= 0) diff += 1440;
+    const h = Math.floor(diff / 60);
+    const m = diff % 60;
+    return h + 'h ' + m + 'm';
+  };
+
+  const flows = [
+    { name: 'Flow 2 — Strict Buyer Radar', sched: 'Daily 9:00 AM IST', next: minsUntil(9), badge: 'AUTO' },
+    { name: 'Flow 4 — Idea Hunter Lite', sched: 'Every 2d 10:00 AM IST', next: minsUntil(10), badge: 'AUTO' },
+    { name: 'Flow 3 — Daily Auto-Poster', sched: 'Daily 11:00 AM IST', next: minsUntil(11), badge: 'AUTO' },
+    { name: 'Flow 5 — Weekly Reality Review', sched: 'Sun 8:00 PM IST', next: 'Sun 20:00', badge: 'WEEKLY' },
+    { name: 'Flow 1 / 6 / 7 / 8 — Webhooks', sched: 'Instant API & Gumroad', next: 'LIVE', badge: 'ONLINE' }
+  ];
+
+  document.getElementById('pipelineList').innerHTML = flows.map(f =>
+    '<div class="flex items-center justify-between py-1.5 border-b border-slate-800/80 last:border-0">' +
+      '<div><div class="font-semibold text-slate-200">' + f.name + '</div><div class="text-[10px] text-slate-400">' + f.sched + '</div></div>' +
+      '<div class="text-right"><span class="badge bg-emerald-500/15 text-emerald-300">' + f.next + '</span></div>' +
+    '</div>'
+  ).join('');
+}
+
+async function loadDashboard(manual) {
+  const btn = document.getElementById('refreshBtn');
+  btn.textContent = '…';
+  try {
+    const r = await fetch(FLOW8_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'get_dashboard' })
+    });
+    const data = await r.json();
+    if (!data || !data.ok) throw new Error('Invalid dashboard response');
+    DASH = data;
+    renderDashboard();
+    if (manual) showToast('Live tables synced!', 'ok');
+  } catch (e) {
+    document.getElementById('syncMeta').textContent = 'Sync error: ' + e.message;
+    if (manual) showToast('Sync failed: ' + e.message, 'err');
+  } finally {
+    btn.textContent = '↻ Sync';
+  }
+}
+
+function renderDashboard() {
+  const k = DASH.kpis || {};
+  const q = DASH.quota || {};
+  document.getElementById('syncMeta').textContent = 'Synced ' + (DASH.generated_at_ist || '');
+  document.getElementById('kpiActive').textContent = k.active_ideas ?? 0;
+  document.getElementById('kpiActiveSub').textContent = (k.live_ideas ?? 0) + ' LIVE · ' + (k.approved_ideas ?? 0) + ' APPR';
+  document.getElementById('kpiPosts').textContent = (k.total_posted ?? 0) + '/' + ((k.total_posted ?? 0) + (k.total_queued ?? 0));
+  document.getElementById('kpiPostsSub').textContent = (k.total_queued ?? 0) + ' queued';
+  document.getElementById('kpiPending').textContent = k.pending_approvals ?? 0;
+  document.getElementById('kpiRev').textContent = '$' + (k.total_revenue_usd ?? 0);
+  document.getElementById('kpiSalesSub').textContent = (k.total_sales ?? 0) + ' sales';
+
+  const used = q.estimated_used ?? 0;
+  const rem = q.remaining ?? 1000;
+  const pct = q.pct_used ?? 0;
+  document.getElementById('quotaText').textContent = used + ' used · ' + rem + ' left (' + pct + '%)';
+  document.getElementById('quotaBar').style.width = Math.min(100, Math.max(4, pct)) + '%';
+
+  renderApprovalInbox();
+  renderIdeas();
+  populateRadarSelect();
+}
+
+function renderApprovalInbox() {
+  const list = DASH.pending_approvals || [];
+  document.getElementById('inboxCount').textContent = list.length;
+  const box = document.getElementById('approvalInbox');
+  if (!list.length) {
+    box.innerHTML = '<div class="text-xs text-slate-400">Sabhi Radar ideas review ho chuke hain!</div>';
+    return;
+  }
+  box.innerHTML = list.map(item =>
+    '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">' +
+      '<div class="flex items-start justify-between gap-2">' +
+        '<div class="text-xs font-bold text-white leading-snug">' + esc(item.idea_title) + '</div>' +
+        '<span class="badge bg-sky-500/15 text-sky-300 shrink-0">' + (item.track === 'TRACK_A_PRODUCT' ? 'Track A' : 'Track B') + '</span>' +
+      '</div>' +
+      '<div class="text-[11px] text-slate-400">' + esc(item.buyer_pain || item.monetization) + '</div>' +
+      '<div class="flex items-center justify-between text-[10px] text-slate-400">' +
+        '<span>' + esc(item.monetization || '') + '</span>' +
+        (item.demand_score ? '<span class="text-emerald-400 font-bold">Score ' + item.demand_score + '/10</span>' : '') +
+      '</div>' +
+      '<div class="flex gap-2 pt-1">' +
+        '<button onclick="updateIdeaStatus(\'' + item.id + '\', \'APPROVED\', \'' + escAttr(item.idea_title) + '\', true)" class="flex-1 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold text-xs">✓ Approve &amp; Launch</button>' +
+        '<button onclick="updateIdeaStatus(\'' + item.id + '\', \'SKIPPED\', \'' + escAttr(item.idea_title) + '\', false)" class="px-3 py-1.5 rounded-lg bg-red-500/15 text-red-300 border border-red-500/30 font-bold text-xs">✕ Kill</button>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+}
+
+async function updateIdeaStatus(recordId, status, title, jumpLaunch) {
+  showToast('Updating ' + status + '...', 'ok');
+  try {
+    const r = await fetch(FLOW8_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'update_idea_status', record_id: recordId, status: status, idea_title: title })
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error('Update failed');
+    showToast(status + ': ' + title.slice(0, 32), 'ok');
+    await loadDashboard(false);
+    if (jumpLaunch) {
+      switchTab('launch');
+      setLaunchMode('radar');
+      const sel = document.getElementById('radarSelect');
+      sel.value = recordId;
+      prefillFromRadar();
+    }
+  } catch (e) {
+    showToast('Error: ' + e.message, 'err');
+  }
+}
+
+function filterIdeas(f, btn) {
+  CURRENT_FILTER = f;
+  document.querySelectorAll('#tab-ideas .chip').forEach(c => c.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderIdeas();
+}
+
+function renderIdeas() {
+  let list = DASH.ideas || [];
+  if (CURRENT_FILTER === 'ACTIVE') list = list.filter(i => i.status === 'LIVE' || i.status === 'APPROVED');
+  else if (CURRENT_FILTER !== 'ALL') list = list.filter(i => i.status === CURRENT_FILTER);
+
+  const wrap = document.getElementById('ideasList');
+  if (!list.length) {
+    wrap.innerHTML = '<div class="card p-4 text-xs text-slate-400">Is filter me koi idea nahi hai.</div>';
+    return;
+  }
+  wrap.innerHTML = list.map(i => {
+    const stColor = i.status === 'LIVE' ? 'bg-emerald-500/15 text-emerald-300'
+      : i.status === 'APPROVED' ? 'bg-sky-500/15 text-sky-300'
+      : i.status === 'NEW' ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-700 text-slate-300';
+    const pinsHtml = (i.posts || []).length ? (
+      '<div class="flex gap-2 overflow-x-auto pt-1">' +
+      i.posts.map(p =>
+        '<div class="shrink-0 w-24 p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-[10px]">' +
+          '<img src="' + esc(p.image_url) + '" class="w-full h-16 object-cover rounded mb-1 bg-slate-800" onerror="this.style.opacity=0.2" />' +
+          '<div class="font-bold ' + (p.status === 'POSTED' ? 'text-emerald-400' : 'text-amber-300') + '">' + p.status + '</div>' +
+          '<div class="text-slate-400 truncate">' + esc(p.scheduled_date || p.posted_at || '-') + '</div>' +
+        '</div>'
+      ).join('') + '</div>'
+    ) : '';
+
+    return '<div class="card p-3.5 space-y-2">' +
+      '<div class="flex items-start justify-between gap-2">' +
+        '<div>' +
+          '<div class="text-xs font-bold text-white leading-snug">' + esc(i.idea_title) + '</div>' +
+          '<div class="text-[10px] text-slate-400 mt-0.5">' + (i.track === 'TRACK_A_PRODUCT' ? 'Track A Paid' : 'Track B Auto') + ' · Age: <b>' + i.age_days + ' din</b> · Rev: <b class="text-emerald-400">$' + i.revenue_usd + '</b></div>' +
+        '</div>' +
+        '<span class="badge ' + stColor + ' shrink-0">' + esc(i.verdict || i.status) + '</span>' +
+      '</div>' +
+      '<div class="flex items-center justify-between text-[11px] bg-slate-900/80 rounded-lg px-2.5 py-1.5">' +
+        '<span class="text-slate-300">Pins: <b class="text-emerald-400">' + i.posted_count + ' posted</b> / <b class="text-sky-300">' + i.queued_count + ' queued</b></span>' +
+        (i.status === 'APPROVED' ? '<button onclick="jumpLaunchFromIdea(\'' + i.id + '\')" class="text-emerald-400 font-bold">Launch →</button>' : '') +
+      '</div>' +
+      pinsHtml +
+    '</div>';
+  }).join('');
+}
+
+function jumpLaunchFromIdea(id) {
+  switchTab('launch');
+  setLaunchMode('radar');
+  document.getElementById('radarSelect').value = id;
+  prefillFromRadar();
+}
+
+function populateRadarSelect() {
+  const sel = document.getElementById('radarSelect');
+  const eligible = (DASH.ideas || []).filter(i => i.status === 'APPROVED' || i.status === 'LIVE' || i.status === 'NEW');
+  sel.innerHTML = '<option value="">-- Choose an idea --</option>' + eligible.map(i =>
+    '<option value="' + i.id + '">[' + i.status + '] ' + esc(i.idea_title) + '</option>'
+  ).join('');
+}
+
+function prefillFromRadar() {
+  const id = document.getElementById('radarSelect').value;
+  const item = (DASH.ideas || []).find(x => x.id === id);
+  if (!item) return;
+  document.getElementById('idea_title').value = item.idea_title.replace(/^OFF-[A-Z0-9-]+\s*[—-]\s*/i, '');
+  document.getElementById('offer_code').value = item.offer_code || ('OFF-' + Date.now().toString().slice(-6));
+  document.getElementById('buyer_pain').value = item.buyer_pain || '';
+  document.getElementById('product_summary').value = item.build_spec || item.monetization || '';
+  if (item.source_url && item.source_url.includes('gumroad')) {
+    document.getElementById('gumroad_url').value = item.source_url;
+  }
+}
+
+function setLaunchMode(mode) {
+  LAUNCH_MODE = mode;
+  document.getElementById('modeCustomBtn').classList.toggle('active', mode === 'custom');
+  document.getElementById('modeRadarBtn').classList.toggle('active', mode === 'radar');
+  document.getElementById('radarPickerBox').classList.toggle('hidden', mode !== 'radar');
+  document.getElementById('productFileBox').classList.toggle('hidden', mode !== 'custom');
+  document.getElementById('launchModeBadge').textContent = mode === 'custom' ? 'Flow 8 AI Kit + Queue' : 'Flow 7 5-Pin Scheduler';
+  document.getElementById('submitBtn').textContent = mode === 'custom'
+    ? 'Generate Listing Kit & Auto-Schedule 5 Days'
+    : 'Lock & Schedule 5-Day Radar Launch (Flow 7)';
 }
 
 function renderPinSlots() {
   const wrap = document.getElementById('pinSlots');
   wrap.innerHTML = '';
   for (let i = 1; i <= 5; i++) {
-    wrap.innerHTML += `
-      <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
-        <div class="flex items-center gap-2.5">
-          <img id="thumb_${i}" class="pin-thumb" alt="Pin ${i}" src="" onerror="this.style.opacity=0.25" onload="this.style.opacity=1" />
-          <div class="flex-1 space-y-1.5">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-emerald-400">Day ${i} Pin</span>
-              <input id="date_${i}" type="date" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200" />
-            </div>
-            <input id="img_${i}" class="inp text-xs py-1.5" placeholder="Pin ${i} Image HTTPS URL" oninput="onImgChange(${i})" />
-          </div>
-        </div>
-        <input id="title_${i}" class="inp text-xs py-1.5" placeholder="Optional Custom Title (blank = AI generates)" />
-        <input id="desc_${i}" class="inp text-xs py-1.5" placeholder="Optional Custom Caption (blank = AI generates)" />
-      </div>`;
+    const leadTag = (i === 2 || i === 4) ? '<span class="text-[10px] text-emerald-400 font-semibold">$0 Lead Day</span>' : '<span class="text-[10px] text-slate-400">Paid Link</span>';
+    wrap.innerHTML +=
+      '<div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">' +
+        '<div class="flex items-center gap-2.5">' +
+          '<img id="thumb_' + i + '" class="pin-thumb" alt="Pin ' + i + '" src="" onerror="this.style.opacity=0.2" onload="this.style.opacity=1" />' +
+          '<div class="flex-1 space-y-1.5">' +
+            '<div class="flex items-center justify-between gap-1">' +
+              '<div><span class="text-xs font-bold text-emerald-400">Day ' + i + '</span> ' + leadTag + ' <span id="rel_' + i + '" class="text-[10px] text-amber-300 font-semibold ml-1"></span></div>' +
+              '<label class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold cursor-pointer">📷 Upload' +
+                '<input type="file" class="hidden" accept="image/*" onchange="uploadPinImage(' + i + ', this)" />' +
+              '</label>' +
+            '</div>' +
+            '<div class="flex gap-1.5">' +
+              '<input id="date_' + i + '" type="date" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200" onchange="updateRelLabels()" />' +
+              '<input id="img_' + i + '" class="inp text-[11px] py-1 flex-1" placeholder="Auto URL ya paste..." oninput="onImgChange(' + i + ')" />' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<input id="title_' + i + '" class="inp text-xs py-1.5" placeholder="Optional Custom Title (blank = AI generates)" />' +
+        '<input id="desc_' + i + '" class="inp text-xs py-1.5" placeholder="Optional Custom Caption (blank = AI generates)" />' +
+      '</div>';
   }
-  const tomorrow = isoDateOffset('', 1);
-  document.getElementById('start_date').value = tomorrow;
+  document.getElementById('start_date').value = isoDateOffset('', 1);
   fillDates();
 }
 
@@ -178,12 +600,19 @@ function fillDates() {
   for (let i = 1; i <= 5; i++) {
     document.getElementById('date_' + i).value = isoDateOffset(base, i - 1);
   }
+  updateRelLabels();
+}
+
+function updateRelLabels() {
+  for (let i = 1; i <= 5; i++) {
+    const v = document.getElementById('date_' + i).value;
+    document.getElementById('rel_' + i).textContent = '(' + relativeLabel(v) + ')';
+  }
 }
 
 function onImgChange(i) {
   const url = document.getElementById('img_' + i).value.trim();
-  const th = document.getElementById('thumb_' + i);
-  th.src = /^https?:\/\//i.test(url) ? url : '';
+  document.getElementById('thumb_' + i).src = /^https?:\/\//i.test(url) ? url : '';
   checkDuplicates();
 }
 
@@ -194,11 +623,82 @@ function checkDuplicates() {
     if (/^https?:\/\//i.test(u)) urls.push(u);
   }
   const uniq = new Set(urls).size;
-  document.getElementById('uniqueBadge').textContent = `${uniq} / 5 unique`;
+  document.getElementById('uniqueBadge').textContent = uniq + ' / 5 unique';
   document.getElementById('dupWarn').classList.toggle('hidden', uniq === urls.length);
 }
 
-async function submitTrackA() {
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || '').split('base64,').pop());
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function uploadToGithub(file, folder, prefix) {
+  const b64 = await fileToBase64(file);
+  const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const cleanBase = file.name.replace(/\.[^/.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 32);
+  const filename = (prefix ? prefix + '-' : '') + cleanBase + '-' + Date.now().toString().slice(-5) + '.' + ext;
+  const r = await fetch(FLOW8_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'upload_asset', folder: folder, filename: filename, content_base64: b64 })
+  });
+  const d = await r.json();
+  if (!d || !d.ok || !d.url) throw new Error('GitHub upload failed');
+  return d.url;
+}
+
+async function uploadPinImage(slot, input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  showToast('Uploading Day ' + slot + ' image to GitHub...', 'ok');
+  try {
+    const code = (document.getElementById('offer_code').value.trim() || 'pin').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const url = await uploadToGithub(file, 'assets', code + '-d' + slot);
+    document.getElementById('img_' + slot).value = url;
+    onImgChange(slot);
+    showToast('Day ' + slot + ' visual uploaded!', 'ok');
+  } catch (e) {
+    showToast('Upload error: ' + e.message, 'err');
+  }
+}
+
+async function uploadProductFile(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const st = document.getElementById('productUploadStatus');
+  st.classList.remove('hidden');
+  st.textContent = 'Uploading ' + file.name + ' to GitHub products/...';
+  try {
+    const code = (document.getElementById('offer_code').value.trim() || 'prod').toLowerCase().replace(/[^a-z0-9-]/g, '');
+    const url = await uploadToGithub(file, 'products', code);
+    document.getElementById('product_file_url').value = url;
+    st.textContent = 'Uploaded: ' + url;
+    showToast('Product file live on GitHub!', 'ok');
+  } catch (e) {
+    st.textContent = 'Error: ' + e.message;
+    showToast('Product upload failed', 'err');
+  }
+}
+
+async function uploadInstantImage(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  showToast('Uploading instant image...', 'ok');
+  try {
+    const url = await uploadToGithub(file, 'assets', 'instant');
+    document.getElementById('inst_img').value = url;
+    document.getElementById('instThumb').src = url;
+    showToast('Image ready for Instant Post!', 'ok');
+  } catch (e) {
+    showToast('Upload error: ' + e.message, 'err');
+  }
+}
+
+async function submitLaunch() {
   const btn = document.getElementById('submitBtn');
   const box = document.getElementById('launchStatus');
   const pins = [];
@@ -211,39 +711,68 @@ async function submitTrackA() {
     });
   }
   const payload = {
+    action: 'submit_custom_idea',
     idea_title: document.getElementById('idea_title').value.trim(),
     offer_code: document.getElementById('offer_code').value.trim(),
     price_usd: document.getElementById('price_usd').value.trim() || '19',
     gumroad_url: document.getElementById('gumroad_url').value.trim(),
+    product_file_url: document.getElementById('product_file_url').value.trim(),
     free_lead_magnet_url: document.getElementById('free_lead_magnet_url').value.trim(),
     target_audience: document.getElementById('target_audience').value.trim(),
+    buyer_pain: document.getElementById('buyer_pain').value.trim(),
     product_summary: document.getElementById('product_summary').value.trim(),
     start_date: document.getElementById('start_date').value.trim(),
-    pins
+    pins: pins
   };
-  if (!payload.idea_title || !payload.gumroad_url) {
+
+  if (!payload.idea_title) {
     box.className = 'text-xs rounded-xl p-3 bg-red-500/15 text-red-300 border border-red-500/30';
-    box.textContent = 'Product Title aur Paid Gumroad URL required hain.';
+    box.textContent = 'Product / Idea Title required hai.';
     return;
   }
-  btn.disabled = true; btn.textContent = 'Scheduling 5 Unique Pins...';
+
+  btn.disabled = true;
+  btn.textContent = LAUNCH_MODE === 'custom' ? 'AI Generating Kit & Scheduling...' : 'Scheduling 5 Pins...';
   try {
-    const r = await fetch(FLOW7_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const endpoint = LAUNCH_MODE === 'custom' ? FLOW8_URL : FLOW7_URL;
+    const r = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
     if (!r.ok) throw new Error('HTTP ' + r.status);
-    box.className = 'text-xs rounded-xl p-3 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
-    box.textContent = 'Success! 5 unique Pins fixed dates par Post Queue me schedule ho gaye. Telegram confirmation check karein.';
+    if (LAUNCH_MODE === 'custom') {
+      const data = await r.json();
+      if (data && data.kit) {
+        document.getElementById('kitPaidBox').value = data.kit.paid_listing || '';
+        document.getElementById('kitFreeBox').value = data.kit.free_lead_magnet_listing || '';
+        document.getElementById('kitEmailBox').value = data.kit.upsell_email_48h || '';
+        document.getElementById('kitBadge').textContent = 'AI Generated (' + (data.offer_code || 'LIVE') + ')';
+      }
+      box.className = 'text-xs rounded-xl p-3 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      box.textContent = 'Custom Idea LIVE! 5 Pins scheduled + Gumroad Kit ready in Kit tab & Telegram.';
+      showToast('Custom Idea Launched! Opening Kit tab...', 'ok');
+      loadDashboard(false);
+      setTimeout(() => switchTab('kit'), 900);
+    } else {
+      box.className = 'text-xs rounded-xl p-3 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+      box.textContent = 'Success! 5 unique pins Flow 7 se schedule ho gaye. Telegram check karein.';
+      showToast('5-Day Radar Launch Scheduled!', 'ok');
+      loadDashboard(false);
+    }
   } catch (e) {
     box.className = 'text-xs rounded-xl p-3 bg-red-500/15 text-red-300 border border-red-500/30';
     box.textContent = 'Error: ' + e.message;
   } finally {
-    btn.disabled = false; btn.textContent = 'Submit & Lock 5-Day Schedule (Flow 7)';
+    btn.disabled = false;
+    setLaunchMode(LAUNCH_MODE);
   }
 }
 
 function updateBskyCount() {
   const len = document.getElementById('inst_title').value.trim().length + 1 + document.getElementById('inst_desc').value.trim().length;
   const el = document.getElementById('bskyCount');
-  el.textContent = `${len} / 295`;
+  el.textContent = len + ' / 295';
   el.className = len > 295 ? 'text-xs font-mono text-red-400 font-bold' : 'text-xs font-mono text-emerald-400';
 }
 
@@ -259,38 +788,80 @@ async function sendInstant() {
   };
   if (!payload.title || !payload.link || !payload.image_url) {
     box.className = 'text-xs rounded-xl p-3 bg-red-500/15 text-red-300 border border-red-500/30';
-    box.textContent = 'Title, Link aur Image URL required hain.';
+    box.textContent = 'Title, Destination URL aur Image required hain.';
     return;
   }
   btn.disabled = true; btn.textContent = 'Publishing Live...';
   try {
-    const r = await fetch(FLOW1_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const r = await fetch(FLOW1_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     box.className = 'text-xs rounded-xl p-3 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
     box.textContent = 'Live published to Pinterest + Bluesky + Telegram!';
+    showToast('Published to all 3 channels!', 'ok');
   } catch (e) {
     box.className = 'text-xs rounded-xl p-3 bg-red-500/15 text-red-300 border border-red-500/30';
     box.textContent = 'Error: ' + e.message;
   } finally {
-    btn.disabled = false; btn.textContent = 'Publish Now (Pinterest + Bluesky + Telegram)';
+    btn.disabled = false; btn.textContent = 'Publish Live Now (Pinterest + Bluesky + Telegram)';
   }
 }
 
-function copyListing(type) {
-  const name = document.getElementById('idea_title').value.trim() || 'Client CRM & Workflow OS';
+function syncKitFallback() {
+  if (document.getElementById('kitPaidBox').value.trim()) return;
+  const name = document.getElementById('idea_title').value.trim() || 'SaaS Alternative Stack Builder & Migration OS';
   const price = document.getElementById('price_usd').value.trim() || '19';
-  const paidUrl = document.getElementById('gumroad_url').value.trim() || 'https://veliqaailab.gumroad.com/l/fqvmti';
-  const summary = document.getElementById('product_summary').value.trim() || 'Complete spreadsheet OS + workflow playbook + Notion CSVs.';
-  const text = type === 'paid'
-    ? `${name} ($${price} One-Time — Zero Monthly SaaS Fees)\n\nWhat's Included:\n• ${summary}\n• Works in Excel, Google Sheets & Notion\n• Instant digital download + lifetime updates\n\n7-Day No-Questions-Asked Refund Guarantee: Try it with your real projects. If it doesn't save you hours this week, reply to your receipt for a full refund.`
-    : `FREE Lite Starter: ${name} ($0 Download)\n\nGrab the free 1-tab starter tracker & quick-start checklist.\n\n--- 48-Hour Gumroad Workflow Upsell Email ---\nSubject: Quick upgrade for your ${name}\nHey! Hope the free starter saved you time this week. Ready for the complete automated system (${summary})? Grab the full version for a one-time $${price} (7-day refund guarantee): ${paidUrl}`;
-  navigator.clipboard.writeText(text);
-  const t = document.getElementById('copyToast');
-  t.classList.remove('hidden');
-  setTimeout(() => t.classList.add('hidden'), 2500);
+  const url = document.getElementById('gumroad_url').value.trim() || 'https://veliqaailab.gumroad.com/';
+  const sum = document.getElementById('product_summary').value.trim() || '5-Tab Excel + Google Sheets OS, 30-Day Migration Planner, Renewal Trap Calendar & PDF Cancellation Playbook.';
+  document.getElementById('kitPaidBox').value = name + ' ($' + price + ' One-Time — Zero Monthly SaaS Fees)\n\nWhat\'s Included:\n• ' + sum + '\n• Works in Excel & Google Sheets\n• Instant digital download + lifetime updates\n\n7-Day No-Questions-Asked Refund Guarantee: Try it on your real SaaS stack. If it doesn\'t uncover at least $100/mo in savings, reply to your receipt for a full refund.';
+  document.getElementById('kitFreeBox').value = 'FREE Lite Starter: ' + name + ' ($0 Download)\n\nGrab the 5-minute 1-Tab SaaS Bleed Calculator to spot your biggest monthly subscription leaks instantly.';
+  document.getElementById('kitEmailBox').value = 'Subject: Ready to cut 40%+ of your SaaS bill?\n\nHey! Hope the free SaaS Bleed Calculator helped you spot a few overpriced tools. Ready to migrate cleanly in 30 days with zero downtime? Grab the complete 5-Tab Migration OS + Cancellation Scripts for a one-time $' + price + ' (7-day guarantee): ' + url;
 }
 
+function copyBox(id) {
+  const txt = document.getElementById(id).value;
+  navigator.clipboard.writeText(txt);
+  showToast('Copied to clipboard!', 'ok');
+}
+
+function renderChecklist() {
+  const items = [
+    '4-5 crisp annotated product screenshots uploaded on Gumroad cover',
+    '$0 Free Lite Lead Magnet live + Gumroad 48h Upsell Workflow ON',
+    '7-Day No-Questions-Asked Refund Guarantee + format badges added',
+    'Gumroad Settings -> Advanced -> Ping set to Flow 6 webhook',
+    '5 unique Pinterest visuals uploaded (zero duplicate image warnings)'
+  ];
+  const saved = JSON.parse(localStorage.getItem('veliqa_v6_chk') || '{}');
+  document.getElementById('checklistBox').innerHTML = items.map((t, idx) =>
+    '<label class="flex items-start gap-2.5 cursor-pointer">' +
+      '<input type="checkbox" class="mt-0.5 accent-emerald-500" ' + (saved[idx] ? 'checked' : '') + ' onchange="toggleChk(' + idx + ', this.checked)" />' +
+      '<span>' + t + '</span>' +
+    '</label>'
+  ).join('');
+}
+
+function toggleChk(idx, val) {
+  const saved = JSON.parse(localStorage.getItem('veliqa_v6_chk') || '{}');
+  saved[idx] = val;
+  localStorage.setItem('veliqa_v6_chk', JSON.stringify(saved));
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function escAttr(s) {
+  return String(s || '').replace(/'/g, '').replace(/"/g, '');
+}
+
+renderPipeline();
+setInterval(renderPipeline, 30000);
 renderPinSlots();
+renderChecklist();
+loadDashboard(false);
 </script>
 </body>
 </html>
