@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Veliqa V5.5 — Android Revenue Command Center</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+  body { background: #0b1120; color: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
+  .card { background: #111827; border: 1px solid #1f2937; border-radius: 16px; }
+  .inp { width: 100%; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; color: #f8fafc; font-size: 14px; }
+  .inp:focus { outline: none; border-color: #10b981; }
+  .tab-btn { flex: 1; padding: 10px 8px; font-size: 13px; font-weight: 600; border-radius: 10px; color: #94a3b8; transition: all .15s; }
+  .tab-btn.active { background: #10b981; color: #052e16; }
+  .pin-thumb { width: 48px; height: 64px; object-fit: cover; border-radius: 8px; background: #1e293b; border: 1px solid #334155; flex-shrink: 0; }
+</style>
+</head>
+<body class="min-h-screen pb-16">
+<div class="max-w-lg mx-auto px-4 pt-5 space-y-4">
+
+  <header class="flex items-center justify-between">
+    <div>
+      <h1 class="text-xl font-bold text-emerald-400">Veliqa V5.5 Command Center</h1>
+      <p class="text-xs text-slate-400">Android-Only · $0 Stack · 5-Day Unique Pin Scheduler</p>
+    </div>
+    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">LIVE</span>
+  </header>
+
+  <nav class="card p-1.5 flex gap-1">
+    <button class="tab-btn active" onclick="switchTab('launch', this)">Track A Launch</button>
+    <button class="tab-btn" onclick="switchTab('gumroad', this)">Gumroad Kit</button>
+    <button class="tab-btn" onclick="switchTab('instant', this)">Instant Post</button>
+  </nav>
+
+  <!-- TAB 1: TRACK A LAUNCH & 5-DAY UNIQUE PIN SCHEDULER -->
+  <section id="tab-launch" class="space-y-4">
+    <div class="card p-4 space-y-3">
+      <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wide">1. Product &amp; Funnel Links</h2>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Product Title</label>
+        <input id="idea_title" class="inp" placeholder="e.g. Micro-SaaS Operations Ledger" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Offer Code</label>
+          <input id="offer_code" class="inp" placeholder="OFF-202601" />
+        </div>
+        <div>
+          <label class="text-xs text-slate-400 block mb-1">Price (USD)</label>
+          <input id="price_usd" type="number" class="inp" value="19" />
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Paid Gumroad URL (Days 1, 3, 5)</label>
+        <input id="gumroad_url" class="inp" placeholder="https://veliqaailab.gumroad.com/l/..." />
+      </div>
+      <div>
+        <label class="text-xs text-emerald-400 block mb-1">$0 Free Lead Magnet URL (Optional — Routes Days 2 &amp; 4)</label>
+        <input id="free_lead_magnet_url" class="inp" placeholder="https://veliqaailab.gumroad.com/l/free-lite..." />
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Target Buyer</label>
+        <input id="target_audience" class="inp" placeholder="Solo founders / wedding photographers" />
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">What's Included (Summary)</label>
+        <textarea id="product_summary" rows="2" class="inp" placeholder="5-Tab Sheets + Excel OS, PDF Playbook, Notion CSVs..."></textarea>
+      </div>
+    </div>
+
+    <div class="card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wide">2. 5 Unique Pins &amp; Fixed Dates</h2>
+        <span id="uniqueBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0 / 5 unique</span>
+      </div>
+      <div>
+        <label class="text-xs text-slate-400 block mb-1">Start Date (Auto-fills 5 consecutive days)</label>
+        <input id="start_date" type="date" class="inp" onchange="fillDates()" />
+      </div>
+      <div id="dupWarn" class="hidden text-xs bg-amber-500/15 border border-amber-500/30 text-amber-300 rounded-xl p-2.5">
+        Duplicate image URL detected! Har din alag Pin image daalein taaki Pinterest reach drop na ho.
+      </div>
+      <div id="pinSlots" class="space-y-3"></div>
+    </div>
+
+    <button id="submitBtn" onclick="submitTrackA()" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20">
+      Submit &amp; Lock 5-Day Schedule (Flow 7)
+    </buttto>
+    <div id="launchStatus" class="hidden text-xs rounded-xl p-3"></div>
+  </section>
+
+  <!-- TAB 2: GUMROAD LISTING & 90% CONVERSION KIT -->
+  <section id="tab-gumroad" class="hidden space-y-4">
+    <div class="card p-4 space-y-3">
+      <h2 class="text-sm font-bold text-emerald-400 uppercase tracking-wide">Gumroad Quick-Copy Kit</h2>
+      <p class="text-xs text-slate-400">Gumroad public API product creation allow nahi karta — yahan se 1-tap copy karke 60 sec me listing publish karein, phir URL Tab 1 me paste karein.</p>
+      <button onclick="copyListing('paid')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700">
+        Copy Paid Product Listing (+ 7-Day Refund Guarantee)
+      </button>
+      <button onclick="copyListing('free')" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-semibold border border-emerald-500/30">
+        Copy $0 Free Lead Magnet Listing + 48h Upsell Email
+      </button>
+      <div id="copyToast" class="hidden text-xs text-emerald-400 font-semibold">Copied to clipboard!</div>
+    </div>
+
+    <div class="card p-4 space-y-2.5">
+      <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wide">Pre-Publish 90% Conversion Checklist</h2>
+      <label class="flex items-start gap-2.5 text-xs text-slate-300"><input type="checkbox" class="mt-0.5 accent-emerald-500"><span>4–5 crisp annotated product screenshots uploaded on Gumroad cover</span></label>
+      <label class="flex items-start gap-2.5 text-xs text-slate-300"><input type="checkbox" class="mt-0.5 accent-emerald-500"><span>$0 Free Lite Lead Magnet live + Gumroad 48h Upsell Workflow ON</span></label>
+      <label class="flex items-start gap-2.5 text-xs text-slate-300"><input type="checkbox" class="mt-0.5 accent-emerald-500"><span>7-Day No-Questions Refund Guarantee + format badges added</span></label>
+      <label class="flex items-start gap-2.5 text-xs text-slate-300"><input type="checkbox" class="mt-0.5 accent-emerald-500"><span>Gumroad Settings &rarr; Advanced &rarr; Ping set to Flow 6 webhook</span></label>
+    </div>
+  </section>
+
+  <!-- TAB 3: INSTANT SINGLE POST (FLOW 1) -->
+  <section id="tab-instant" class="hidden space-y-4">
+    <div class="card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-200 uppercase tracking-wide">Instant Multi-Channel Post</h2>
+        <span id="bskyCount" class="text-xs font-mono text-slate-400">0 / 295</span>
+      </div>
+      <input id="inst_title" class="inp" placeholder="Pin & Post Title (max 95 chars)" oninput="updateBskyCount()" />
+      <textarea id="inst_desc" rows="3" class="inp" placeholder="Short description (combined title+desc <= 295 chars)" oninput="updateBskyCount()"></textarea>
+      <input id="inst_link" class="inp" placeholder="Destination URL (Gumroad or Free Tool)" />
+      <input id="inst_img" class="inp" placeholder="Public HTTPS Pin Image URL (.png/.jpg)" />
+      <button id="instBtn" onclick="sendInstant()" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm">
+        Publish Now (Pinterest + Bluesky + Telegram)
+      </button>
+      <div id="instStatus" class="hidden text-xs rounded-xl p-3"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const FLOW7_URL = 'https://cloud.activepieces.com/api/v1/webhooks/BUHPe5gb8kwvZQD5RQ0GP';
+const FLOW1_URL = 'https://cloud.activepieces.com/api/v1/webhooks/ANrrpHBJwdVatAQHiizIr';
+
+function switchTab(id, btn) {
+  ['launch', 'gumroad', 'instant'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== id));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function isoDateOffset(baseStr, days) {
+  const d = baseStr ? new Date(baseStr + 'T00:00:00Z') : new Date(Date.now() + 5.5 * 3600 * 1000);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function renderPinSlots() {
+  const wrap = document.getElementById('pinSlots');
+  wrap.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    wrap.innerHTML += `
+      <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-2">
+        <div class="flex items-center gap-2.5">
+          <img id="thumb_${i}" class="pin-thumb" alt="Pin ${i}" src="" onerror="this.style.opacity=0.25" onload="this.style.opacity=1" />
+          <div class="flex-1 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-emerald-400">Day ${i} Pin</span>
+              <input id="date_${i}" type="date" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-slate-200" />
+            </div>
+            <input id="img_${i}" class="inp text-xs py-1.5" placeholder="Pin ${i} Image HTTPS URL" oninput="onImgChange(${i})" />
+          </div>
+        </div>
+        <input id="title_${i}" class="inp text-xs py-1.5" placeholder="Optional Custom Title (blank = AI generates)" />
+        <input id="desc_${i}" class="inp text-xs py-1.5" placeholder="Optional Custom Caption (blank = AI generates)" />
+      </div>`;
+  }
+  const tomorrow = isoDateOffset('', 1);
+  document.getElementById('start_date').value = tomorrow;
+  fillDates();
+}
+
+function fillDates() {
+  const base = document.getElementById('start_date').value || isoDateOffset('', 1);
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById('date_' + i).value = isoDateOffset(base, i - 1);
+  }
+}
+
+function onImgChange(i) {
+  const url = document.getElementById('img_' + i).value.trim();
+  const th = document.getElementById('thumb_' + i);
+  th.src = /^https?:\/\//i.test(url) ? url : '';
+  checkDuplicates();
+}
+
+function checkDuplicates() {
+  const urls = [];
+  for (let i = 1; i <= 5; i++) {
+    const u = document.getElementById('img_' + i).value.trim();
+    if (/^https?:\/\//i.test(u)) urls.push(u);
+  }
+  const uniq = new Set(urls).size;
+  document.getElementById('uniqueBadge').textContent = `${uniq} / 5 unique`;
+  document.getElementById('dupWarn').classList.toggle('hidden', uniq === urls.length);
+}
+
+async function submitTrackA() {
+  const btn = document.getElementById('submitBtn');
+  const box = document.getElementById('launchStatus');
+  const pins = [];
+  for (let i = 1; i <= 5; i++) {
+    pins.push({
+      image_url: document.getElementById('img_' + i).value.trim(),
+      scheduled_date: document.getElementById('date_' + i).value.trim(),
+      title: document.getElementById('title_' + i).value.trim(),
+      description: document.getElementById('desc_' + i).value.trim()
+    });
+  }
+  const payload = {
+    idea_title: document.getElementById('idea_title').value.trim(),
+    offer_code: document.getElementById('offer_code').value.trim(),
+    price_usd: document.getElementById('price_usd').value.trim() || '19',
+    gumroad_url: document.getElementById('gumroad_url').value.trim(),
+    free_lead_magnet_url: document.getElementById('free_lead_magnet_url').value.trim(),
+    target_audience: document.getElementById('target_audience').value.trim(),
+    product_summary: document.getElementById('product_summary').value.trim(),
+    start_date: document.getElementById('start_date').value.trim(),
+    pins
+  };
+  if (!payload.idea_title || !payload.gumroad_url) {
+    box.className = 'text-xs rounded-xl p-3 bg-red-500/15 text-red-300 border border-red-500/30';
+    box.textContent = 'Product Title aur Paid Gumroad URL required hain.';
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'Scheduling 5 Unique Pins...';
+  try {
+    const r = await fetch(FLOW7_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    box.className = 'text-xs rounded-xl p-3 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+    box.textContent = 'Success! 5 unique Pins fixed dates par Post Queue me schedule ho gaye. Telegram confirmation check karein.';
+  } catch (e) {
+    box.className = 'text-xs rounded-xl p-3 bg-red-500/15 text-red-300 border border-red-500/30';
+    box.textContent = 'Error: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Submit & Lock 5-Day Schedule (Flow 7)';
+  }
+}
+
+function updateBskyCount() {
+  const len = document.getElementById('inst_title').value.trim().length + 1 + document.getElementById('inst_desc').value.trim().length;
+  const el = document.getElementById('bskyCount');
+  el.textContent = `${len} / 295`;
+  el.className = len > 295 ? 'text-xs font-mono text-red-400 font-bold' : 'text-xs font-mono text-emerald-400';
+}
+
+async function sendInstant() {
+  const btn = document.getElementById('instBtn');
+  const box = document.getElementById('instStatus');
+  const payload = {
+    title: document.getElementById('inst_title').value.trim().slice(0, 95),
+    description: document.getElementById('inst_desc').value.trim().slice(0, 195),
+    link: document.getElementById('inst_link').value.trim(),
+    image_url: document.getElementById('inst_img').value.trim(),
+    offer_code: 'MANUAL-INSTANT'
+  };
+  if (!payload.title || !payload.link || !payload.image_url) {
+    box.className = 'text-xs rounded-xl p-3 bg-red-500/15 text-red-300 border border-red-500/30';
+    box.textContent = 'Title, Link aur Image URL required hain.';
+    return;
+  }
+  btn.disabled = true; btn.textContent = 'Publishing Live...';
+  try {
+    const r = await fetch(FLOW1_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    box.className = 'text-xs rounded-xl p-3 bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+    box.textContent = 'Live published to Pinterest + Bluesky + Telegram!';
+  } catch (e) {
+    box.className = 'text-xs rounded-xl p-3 bg-red-500/15 text-red-300 border border-red-500/30';
+    box.textContent = 'Error: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Publish Now (Pinterest + Bluesky + Telegram)';
+  }
+}
+
+function copyListing(type) {
+  const name = document.getElementById('idea_title').value.trim() || 'Client CRM & Workflow OS';
+  const price = document.getElementById('price_usd').value.trim() || '19';
+  const paidUrl = document.getElementById('gumroad_url').value.trim() || 'https://veliqaailab.gumroad.com/l/fqvmti';
+  const summary = document.getElementById('product_summary').value.trim() || 'Complete spreadsheet OS + workflow playbook + Notion CSVs.';
+  const text = type === 'paid'
+    ? `${name} ($${price} One-Time — Zero Monthly SaaS Fees)\n\nWhat's Included:\n• ${summary}\n• Works in Excel, Google Sheets & Notion\n• Instant digital download + lifetime updates\n\n7-Day No-Questions-Asked Refund Guarantee: Try it with your real projects. If it doesn't save you hours this week, reply to your receipt for a full refund.`
+    : `FREE Lite Starter: ${name} ($0 Download)\n\nGrab the free 1-tab starter tracker & quick-start checklist.\n\n--- 48-Hour Gumroad Workflow Upsell Email ---\nSubject: Quick upgrade for your ${name}\nHey! Hope the free starter saved you time this week. Ready for the complete automated system (${summary})? Grab the full version for a one-time $${price} (7-day refund guarantee): ${paidUrl}`;
+  navigator.clipboard.writeText(text);
+  const t = document.getElementById('copyToast');
+  t.classList.remove('hidden');
+  setTimeout(() => t.classList.add('hidden'), 2500);
+}
+
+renderPinSlots();
+</script>
+</body>
+</html>
