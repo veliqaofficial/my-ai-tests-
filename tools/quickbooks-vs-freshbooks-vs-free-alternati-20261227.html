@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounting Cost Calculator | QuickBooks vs. FreshBooks vs. Free Alternatives</title>
+    <meta name="description" content="Calculate the true cost of accounting software. Compare QuickBooks and FreshBooks monthly fees against free and low-cost alternatives for solo service providers.">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <style>
+        body { background-color: #0f172a; color: #f8fafc; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(51, 65, 85, 0.5); }
+        input[type="range"] { accent-color: #10b981; }
+    </style>
+</head>
+<body class="min-h-screen font-sans selection:bg-emerald-500/30">
+
+    <div class="max-w-4xl mx-auto px-4 py-12">
+        <!-- Header -->
+        <header class="text-center mb-12">
+            <h1 class="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-4">
+                The True Cost of "Legacy" Accounting
+            </h1>
+            <p class="text-slate-400 text-lg max-w-2xl mx-auto">
+                Stop paying $600+/year for software that goes down when you need it most. Compare your current overhead against a lean, high-uptime stack.
+            </p>
+        </header>
+
+        <div class="grid md:grid-cols-2 gap-8">
+            <!-- Inputs -->
+            <div class="glass-card p-6 rounded-2xl shadow-xl">
+                <h2 class="text-xl font-semibold mb-6 text-emerald-400 flex items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Your Current Expenses
+                </h2>
+
+                <div class="space-y-8">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2 flex justify-between">
+                            Monthly Software Fee <span>$<span id="fee-val">30</span></span>
+                        </label>
+                        <input type="range" id="monthly-fee" min="0" max="150" step="5" value="30" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-xs text-slate-500 mt-2">
+                            <span>Free</span>
+                            <span>QB/FreshBooks Avg ($45)</span>
+                            <span>Enterprise</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2 flex justify-between">
+                            Monthly Payroll Add-on <span>$<span id="payroll-val">40</span></span>
+                        </label>
+                        <input type="range" id="payroll-fee" min="0" max="200" step="10" value="40" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">
+                            Annual System Downtime (Hours)
+                        </label>
+                        <input type="number" id="downtime-hours" value="4" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                        <p class="text-xs text-slate-500 mt-1 italic">Legacy systems average 4-12 hours of unexpected downtime yearly.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-slate-300 mb-2">
+                            Your Hourly Rate ($)
+                        </label>
+                        <input type="number" id="hourly-rate" value="75" class="w-full bg-slate-800 border border-slate-600 rounded-lg px-4 py-2 focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="flex flex-col gap-6">
+                <div class="glass-card p-6 rounded-2xl border-emerald-500/30 bg-emerald-500/5">
+                    <h3 class="text-slate-400 text-sm uppercase tracking-wider font-bold mb-2">Total Annual Legacy Cost</h3>
+                    <div class="text-5xl font-black text-white mb-2">$<span id="total-legacy">0</span></div>
+                    <p class="text-emerald-400 text-sm font-medium" id="savings-message">Switching could save you 85% per year.</p>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl">
+                    <h3 class="text-slate-300 font-semibold mb-4">The "Lean Stack" Alternative</h3>
+                    <ul class="space-y-4">
+                        <li class="flex justify-between items-center border-b border-slate-700 pb-2">
+                            <div>
+                                <p class="text-sm font-medium">Wave / GnuCash / Sheets</p>
+                                <p class="text-xs text-slate-500">Accounting & Invoicing</p>
+                            </div>
+                            <span class="text-emerald-400 font-bold">$0</span>
+                        </li>
+                        <li class="flex justify-between items-center border-b border-slate-700 pb-2">
+                            <div>
+                                <p class="text-sm font-medium">Purelymail</p>
+                                <p class="text-xs text-slate-500">Professional Email</p>
+                            </div>
+                            <span class="text-emerald-400 font-bold">$10/yr</span>
+                        </li>
+                        <li class="flex justify-between items-center border-b border-slate-700 pb-2">
+                            <div>
+                                <p class="text-sm font-medium">Veliqa Client OS</p>
+                                <p class="text-xs text-slate-500">CRM & Workflow (One-time)</p>
+                            </div>
+                            <span class="text-emerald-400 font-bold">$19</span>
+                        </li>
+                    </ul>
+                    <div class="mt-6 pt-4 border-t border-slate-600 flex justify-between items-center">
+                        <span class="text-slate-300 font-bold">Lean Stack Year 1:</span>
+                        <span class="text-2xl font-black text-white">$29</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="mt-12 overflow-x-auto">
+            <table class="w-full text-left glass-card rounded-2xl overflow-hidden">
+                <thead class="bg-slate-800/50">
+                    <tr>
+                        <th class="p-4 text-sm font-semibold text-slate-300">Feature</th>
+                        <th class="p-4 text-sm font-semibold text-slate-300">Legacy (QB/FB)</th>
+                        <th class="p-4 text-sm font-semibold text-emerald-400">Lean Stack</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-700">
+                    <tr>
+                        <td class="p-4 text-sm">Monthly Cost</td>
+                        <td class="p-4 text-sm text-red-400">$30 - $150+</td>
+                        <td class="p-4 text-sm text-emerald-400">$0 - $0.83</td>
+                    </tr>
+                    <tr>
+                        <td class="p-4 text-sm">Offline Access</td>
+                        <td class="p-4 text-sm text-slate-400">Rarely</td>
+                        <td class="p-4 text-sm text-emerald-400">Full (Local/Sheets)</td>
+                    </tr>
+                    <tr>
+                        <td class="p-4 text-sm">Data Ownership</td>
+                        <td class="p-4 text-sm text-slate-400">Subscription Locked</td>
+                        <td class="p-4 text-sm text-emerald-400">100% Yours</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Footer CTA -->
+        <footer class="mt-16 space-y-6">
+            <div class="glass-card p-8 rounded-3xl border-2 border-emerald-500/20 text-center">
+                <h3 class="text-2xl font-bold mb-4">Need a complete studio/client workflow OS?</h3>
+                <p class="text-slate-400 mb-6">Ditch the monthly CRM fees. Manage clients, projects, and tasks in one unified dashboard for a single one-time payment.</p>
+                <a href="https://veliqaailab.gumroad.com/l/fqvmti" class="inline-block bg-emerald-500 hover:bg-emerald-600 text-slate-900 font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105">
+                    Get Veliqa Client OS ($19 One-Time)
+                </a>
+            </div>
+            
+            <div class="flex flex-col md:flex-row justify-between items-center text-slate-500 text-sm gap-4">
+                <p>© 2026 Veliqa AI Lab</p>
+                <a href="https://veliqa-free-tools.veliqa-official1.workers.dev/" class="hover:text-emerald-400 transition-colors">More Free Tools</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const monthlyFeeInput = document.getElementById('monthly-fee');
+        const payrollFeeInput = document.getElementById('payroll-fee');
+        const downtimeInput = document.getElementById('downtime-hours');
+        const hourlyRateInput = document.getElementById('hourly-rate');
+
+        const feeVal = document.getElementById('fee-val');
+        const payrollVal = document.getElementById('payroll-val');
+        const totalLegacyDisplay = document.getElementById('total-legacy');
+        const savingsMessage = document.getElementById('savings-message');
+
+        function calculate() {
+            const monthly = parseFloat(monthlyFeeInput.value);
+            const payroll = parseFloat(payrollFeeInput.value);
+            const downtime = parseFloat(downtimeInput.value) || 0;
+            const rate = parseFloat(hourlyRateInput.value) || 0;
+
+            feeVal.textContent = monthly;
+            payrollVal.textContent = payroll;
+
+            const annualSubscription = (monthly + payroll) * 12;
+            const annualDowntimeCost = downtime * rate;
+            const total = annualSubscription + annualDowntimeCost;
+
+            totalLegacyDisplay.textContent = total.toLocaleString(undefined, {minimumFractionDigits: 0, maximumFractionDigits: 0});
+            
+            const savings = total - 29;
+            if (savings > 0) {
+                savingsMessage.textContent = `Switching to a Lean Stack saves you $${savings.toLocaleString()} in your first year.`;
+            } else {
+                savingsMessage.textContent = "You're already running lean! Keep it up.";
+            }
+        }
+
+        [monthlyFeeInput, payrollFeeInput, downtimeInput, hourlyRateInput].forEach(input => {
+            input.addEventListener('input', calculate);
+        });
+
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
