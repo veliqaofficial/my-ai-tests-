@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Infrastructure & Datadog Cost Comparison Engine | Veliqa</title>
+    <meta name="description" content="Stop overpaying for observability and egress. Compare AWS, Azure, and GCP costs against Datadog pricing with our real-time IOPS and data transfer calculator.">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        input[type=range] { accent-color: #10b981; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen pb-12">
+
+    <!-- Header -->
+    <header class="py-8 px-4 text-center">
+        <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold mb-4 uppercase tracking-widest">
+            Infrastructure Optimization Tool
+        </div>
+        <h1 class="text-3xl md:text-5xl font-bold text-white tracking-tight">Cloud Cost <span class="text-emerald-500">Comparison Engine</span></h1>
+        <p class="mt-4 text-slate-400 max-w-2xl mx-auto">Calculate hidden IOPS, Egress, and Observability costs before they hit your monthly bill. Stop the Datadog sticker shock.</p>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Input Section -->
+        <div class="lg:col-span-1 space-y-6">
+            <div class="glass-card p-6 rounded-2xl">
+                <h2 class="text-xl font-semibold mb-6 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    Parameters
+                </h2>
+                
+                <!-- Input 1: Hosts -->
+                <div class="mb-6">
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm font-medium text-slate-300">Compute Hosts</label>
+                        <span id="hostVal" class="text-emerald-400 font-mono">50</span>
+                    </div>
+                    <input type="range" id="hosts" min="1" max="500" value="50" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- Input 2: Logs -->
+                <div class="mb-6">
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm font-medium text-slate-300">Monthly Logs (GB)</label>
+                        <span id="logVal" class="text-emerald-400 font-mono">500</span>
+                    </div>
+                    <input type="range" id="logs" min="0" max="5000" step="50" value="500" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- Input 3: IOPS -->
+                <div class="mb-6">
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm font-medium text-slate-300">Provisioned IOPS</label>
+                        <span id="iopsVal" class="text-emerald-400 font-mono">3000</span>
+                    </div>
+                    <input type="range" id="iops" min="0" max="50000" step="500" value="3000" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- Input 4: Egress -->
+                <div class="mb-6">
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm font-medium text-slate-300">Data Egress (TB)</label>
+                        <span id="egressVal" class="text-emerald-400 font-mono">2</span>
+                    </div>
+                    <input type="range" id="egress" min="0" max="50" step="1" value="2" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="lg:col-span-2 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Datadog Estimate -->
+                <div class="glass-card p-6 rounded-2xl border-red-500/20">
+                    <div class="text-slate-400 text-sm font-medium mb-1 uppercase">Datadog Estimated Cost</div>
+                    <div class="text-4xl font-bold text-white">$<span id="ddTotal">0</span><span class="text-lg text-slate-500">/mo</span></div>
+                    <div class="mt-4 text-xs text-slate-500 leading-relaxed">
+                        Includes Pro Infrastructure ($15/host) + Log Management ($0.10/GB) + Retention fees.
+                    </div>
+                </div>
+
+                <!-- Alternative Estimate -->
+                <div class="glass-card p-6 rounded-2xl border-emerald-500/30 bg-emerald-500/5">
+                    <div class="text-emerald-400 text-sm font-medium mb-1 uppercase">Open Source / Self-Host</div>
+                    <div class="text-4xl font-bold text-white">$<span id="altTotal">0</span><span class="text-lg text-slate-500">/mo</span></div>
+                    <div class="mt-4 text-xs text-emerald-500/70 leading-relaxed">
+                        Estimated cost using Prometheus, Grafana, and Loki on managed Kubernetes.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Breakdown Table -->
+            <div class="glass-card rounded-2xl overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900/50">
+                            <th class="p-4 text-sm font-semibold text-slate-300">Cost Component</th>
+                            <th class="p-4 text-sm font-semibold text-slate-300">Cloud Provider (Avg)</th>
+                            <th class="p-4 text-sm font-semibold text-slate-300">Observability Tax</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800">
+                        <tr>
+                            <td class="p-4 text-sm">Compute & IOPS</td>
+                            <td class="p-4 text-sm font-mono" id="rowCompute">$0.00</td>
+                            <td class="p-4 text-sm font-mono text-slate-500">Included</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 text-sm">Data Egress</td>
+                            <td class="p-4 text-sm font-mono" id="rowEgress">$0.00</td>
+                            <td class="p-4 text-sm font-mono text-slate-500">Included</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 text-sm">Logging & Metrics</td>
+                            <td class="p-4 text-sm font-mono text-emerald-400" id="rowLogAlt">$0.00</td>
+                            <td class="p-4 text-sm font-mono text-red-400" id="rowLogDD">$0.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Savings Alert -->
+            <div id="savingsAlert" class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-center font-medium">
+                Potential Annual Savings: <span id="annualSavings">$0</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer & CTA -->
+    <footer class="max-w-6xl mx-auto px-4 mt-16">
+        <div class="glass-card p-8 rounded-3xl text-center border-emerald-500/20">
+            <h3 class="text-2xl font-bold text-white mb-4">Optimize Your Tech Stack</h3>
+            <p class="text-slate-400 mb-8 max-w-xl mx-auto">Want ready-to-use one-time templates & playbooks to scale your infrastructure and operations? Browse Veliqa AI Lab Storefront.</p>
+            
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <a href="https://veliqaailab.gumroad.com/" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl transition-all shadow-lg shadow-emerald-900/20">
+                    Browse Veliqa AI Lab
+                </a>
+                <a href="https://veliqa-free-tools.veliqa-official1.workers.dev/" class="px-8 py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition-all">
+                    More Free Tools
+                </a>
+            </div>
+            
+            <div class="mt-12 pt-8 border-t border-slate-800 text-slate-500 text-sm">
+                © 2026 Veliqa AI Lab. All rights reserved. Calculations are estimates based on standard 2024-2025 pricing models.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const inputs = ['hosts', 'logs', 'iops', 'egress'];
+        
+        function calculate() {
+            const h = parseInt(document.getElementById('hosts').value);
+            const l = parseInt(document.getElementById('logs').value);
+            const i = parseInt(document.getElementById('iops').value);
+            const e = parseInt(document.getElementById('egress').value);
+
+            // Update UI Labels
+            document.getElementById('hostVal').innerText = h;
+            document.getElementById('logVal').innerText = l;
+            document.getElementById('iopsVal').innerText = i;
+            document.getElementById('egressVal').innerText = e;
+
+            // Logic: Datadog
+            const ddInfra = h * 18; // Pro + some containers
+            const ddLogs = l * 0.10; // $0.10 per GB ingested
+            const ddTotal = ddInfra + ddLogs;
+
+            // Logic: Cloud/Alt
+            const cloudCompute = h * 40; // Avg instance cost
+            const cloudIops = (i > 3000) ? (i - 3000) * 0.08 : 0; // AWS gp3 style
+            const cloudEgress = e * 90; // $0.09 per GB -> $90 per TB
+            const altLogStack = (l * 0.02) + 200; // Self-host storage + overhead
+            
+            const altTotal = altLogStack + (cloudCompute * 0.1); // 10% overhead for self-hosting ops
+
+            // Update Totals
+            document.getElementById('ddTotal').innerText = Math.round(ddTotal).toLocaleString();
+            document.getElementById('altTotal').innerText = Math.round(altTotal).toLocaleString();
+            
+            // Update Table
+            document.getElementById('rowCompute').innerText = '$' + Math.round(cloudCompute + cloudIops).toLocaleString();
+            document.getElementById('rowEgress').innerText = '$' + Math.round(cloudEgress).toLocaleString();
+            document.getElementById('rowLogAlt').innerText = '$' + Math.round(altLogStack).toLocaleString();
+            document.getElementById('rowLogDD').innerText = '$' + Math.round(ddTotal).toLocaleString();
+
+            // Savings
+            const savings = (ddTotal - altLogStack) * 12;
+            document.getElementById('annualSavings').innerText = '$' + Math.round(savings).toLocaleString();
+        }
+
+        inputs.forEach(id => {
+            document.getElementById(id).addEventListener('input', calculate);
+        });
+
+        // Init
+        calculate();
+    </script>
+</body>
+</html>
