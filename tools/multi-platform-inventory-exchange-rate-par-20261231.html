@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Platform Inventory & Exchange Rate Parity Calculator | Veliqa AI Lab</title>
+    <meta name="description" content="Calculate cross-border profit margins across Shopify, Amazon, and eBay with real-time exchange rate parity adjustments.">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; background: #10b981; cursor: pointer; border-radius: 50%; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-emerald-400 mb-2">Inventory Parity Calculator</h1>
+            <p class="text-slate-400">Sync your global margins across Shopify, Amazon, and eBay.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Input Section -->
+            <div class="lg:col-span-2 space-y-6">
+                <div class="glass-card p-6 rounded-2xl">
+                    <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-emerald-500 rounded-full"></span>
+                        Core Product Data
+                    </h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">Unit Cost (USD)</label>
+                            <input type="number" id="unitCost" value="25.00" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 uppercase tracking-wider mb-1">Target Sale Price (USD)</label>
+                            <input type="number" id="targetPrice" value="59.99" step="0.01" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-4 py-2 focus:outline-none focus:border-emerald-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <div class="mt-6">
+                        <div class="flex justify-between mb-2">
+                            <label class="text-xs font-medium text-slate-400 uppercase tracking-wider">Exchange Rate (USD to Target Currency)</label>
+                            <span class="text-emerald-400 font-mono" id="rateDisplay">1.00</span>
+                        </div>
+                        <input type="range" id="exchangeRate" min="0.5" max="2.0" step="0.01" value="1.00" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-1">
+                            <span>Weak USD (0.5)</span>
+                            <span>Parity (1.0)</span>
+                            <span>Strong USD (2.0)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Platform Fees -->
+                <div class="glass-card p-6 rounded-2xl">
+                    <h2 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <span class="w-2 h-6 bg-blue-500 rounded-full"></span>
+                        Platform Fee Presets (%)
+                    </h2>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <label class="block text-[10px] text-slate-400 mb-1">SHOPIFY</label>
+                            <input type="number" id="feeShopify" value="2.9" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-center text-sm">
+                        </div>
+                        <div class="text-center">
+                            <label class="block text-[10px] text-slate-400 mb-1">AMAZON (FBA)</label>
+                            <input type="number" id="feeAmazon" value="15.0" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-center text-sm">
+                        </div>
+                        <div class="text-center">
+                            <label class="block text-[10px] text-slate-400 mb-1">EBAY</label>
+                            <input type="number" id="feeEbay" value="13.2" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-center text-sm">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="space-y-6">
+                <div class="glass-card p-6 rounded-2xl border-emerald-500/30 bg-emerald-500/5">
+                    <h2 class="text-lg font-semibold mb-4">Global Parity Price</h2>
+                    <div class="text-4xl font-bold text-emerald-400 mb-1" id="parityPrice">$0.00</div>
+                    <p class="text-xs text-slate-400 mb-6">Recommended listing price in target currency to maintain margin.</p>
+                    
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-slate-300">Shopify Profit</span>
+                            <span class="font-mono text-emerald-400" id="profitShopify">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-sm text-slate-300">Amazon Profit</span>
+                            <span class="font-mono text-emerald-400" id="profitAmazon">$0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center border-t border-slate-700 pt-4">
+                            <span class="text-sm text-slate-300">Ebay Profit</span>
+                            <span class="font-mono text-emerald-400" id="profitEbay">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card p-6 rounded-2xl">
+                    <h3 class="text-sm font-semibold text-slate-300 mb-3">Margin Health</h3>
+                    <div class="w-full bg-slate-800 rounded-full h-4 overflow-hidden">
+                        <div id="marginBar" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                    <div class="flex justify-between mt-2">
+                        <span class="text-[10px] text-slate-500">NET MARGIN</span>
+                        <span id="marginPercent" class="text-xs font-bold text-emerald-400">0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer CTA -->
+        <footer class="mt-12 space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <a href="https://veliqa-free-tools.veliqa-official1.workers.dev/" class="glass-card p-6 rounded-xl hover:border-emerald-500/50 transition-all group">
+                    <h4 class="text-emerald-400 font-bold mb-1 group-hover:underline">More Free Tools →</h4>
+                    <p class="text-sm text-slate-400">Explore our library of e-commerce and marketing calculators.</p>
+                </a>
+                <a href="https://veliqaailab.gumroad.com/" class="glass-card p-6 rounded-xl hover:border-blue-500/50 transition-all group">
+                    <h4 class="text-blue-400 font-bold mb-1 group-hover:underline">Veliqa AI Lab Storefront →</h4>
+                    <p class="text-sm text-slate-400">Want ready-to-use one-time templates & playbooks?</p>
+                </a>
+            </div>
+            <div class="text-center text-slate-500 text-xs pb-8">
+                © 2026 Veliqa AI Lab | Professional E-commerce Operations Suite
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const inputs = ['unitCost', 'targetPrice', 'exchangeRate', 'feeShopify', 'feeAmazon', 'feeEbay'];
+        
+        function calculate() {
+            const cost = parseFloat(document.getElementById('unitCost').value) || 0;
+            const price = parseFloat(document.getElementById('targetPrice').value) || 0;
+            const rate = parseFloat(document.getElementById('exchangeRate').value) || 1;
+            
+            const fShopify = (parseFloat(document.getElementById('feeShopify').value) || 0) / 100;
+            const fAmazon = (parseFloat(document.getElementById('feeAmazon').value) || 0) / 100;
+            const fEbay = (parseFloat(document.getElementById('feeEbay').value) || 0) / 100;
+
+            // Update UI
+            document.getElementById('rateDisplay').innerText = rate.toFixed(2);
+            
+            // Parity Price Calculation
+            const parity = price * rate;
+            document.getElementById('parityPrice').innerText = parity.toLocaleString('en-US', { style: 'currency', currency: 'USD' }).replace('$', '');
+
+            // Profit Calculations (In USD for comparison)
+            const pShopify = price - (price * fShopify) - cost;
+            const pAmazon = price - (price * fAmazon) - cost;
+            const pEbay = price - (price * fEbay) - cost;
+
+            document.getElementById('profitShopify').innerText = `$${pShopify.toFixed(2)}`;
+            document.getElementById('profitAmazon').innerText = `$${pAmazon.toFixed(2)}`;
+            document.getElementById('profitEbay').innerText = `$${pEbay.toFixed(2)}`;
+
+            // Margin Health (Average)
+            const avgProfit = (pShopify + pAmazon + pEbay) / 3;
+            const margin = price > 0 ? (avgProfit / price) * 100 : 0;
+            
+            const marginBar = document.getElementById('marginBar');
+            const marginPercent = document.getElementById('marginPercent');
+            
+            marginBar.style.width = Math.min(Math.max(margin, 0), 100) + '%';
+            marginPercent.innerText = margin.toFixed(1) + '%';
+
+            if (margin < 15) {
+                marginBar.className = 'bg-red-500 h-full transition-all duration-500';
+                marginPercent.className = 'text-xs font-bold text-red-500';
+            } else if (margin < 30) {
+                marginBar.className = 'bg-yellow-500 h-full transition-all duration-500';
+                marginPercent.className = 'text-xs font-bold text-yellow-500';
+            } else {
+                marginBar.className = 'bg-emerald-500 h-full transition-all duration-500';
+                marginPercent.className = 'text-xs font-bold text-emerald-400';
+            }
+        }
+
+        inputs.forEach(id => {
+            document.getElementById(id).addEventListener('input', calculate);
+        });
+
+        // Initial Calc
+        calculate();
+    </script>
+</body>
+</html>
