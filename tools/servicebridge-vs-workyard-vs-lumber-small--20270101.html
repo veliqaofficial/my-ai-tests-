@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ServiceBridge vs. Workyard vs. Lumber: Small Business Cost Calculator</title>
+    <meta name="description" content="Calculate the true daily cost of your service business software. Compare ServiceBridge, Workyard, and Lumber to find the most cost-effective CRM for solo operators.">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        input[type=range] { accent-color: #10b981; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4 md:p-8">
+
+    <header class="max-w-4xl w-full text-center mb-10">
+        <h1 class="text-3xl md:text-5xl font-bold text-emerald-400 mb-4">True Cost Calculator</h1>
+        <p class="text-slate-400 text-lg">Stop paying for feature bloat. Calculate your daily operational overhead across top service platforms.</p>
+    </header>
+
+    <main class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Input Section -->
+        <div class="glass-card p-6 rounded-2xl shadow-xl">
+            <h2 class="text-xl font-semibold mb-6 flex items-center gap-2">
+                <span class="bg-emerald-500/20 text-emerald-400 p-2 rounded-lg">1</span>
+                Business Parameters
+            </h2>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Number of Field Users: <span id="userCountVal" class="text-emerald-400 font-bold">1</span></label>
+                    <input type="range" id="userCount" min="1" max="50" value="1" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Current Monthly Software Spend ($)</label>
+                    <input type="number" id="monthlySpend" value="49" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Admin Hours Lost per Week (Manual Entry)</label>
+                    <input type="range" id="adminHours" min="0" max="40" value="5" class="w-full h-2 bg-slate-700 rounded-lg appearance-none cursor-pointer">
+                    <div class="flex justify-between text-xs text-slate-500 mt-1">
+                        <span>0 hrs</span>
+                        <span id="adminHoursVal" class="text-emerald-400">5 hrs</span>
+                        <span>40 hrs</span>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-slate-300 mb-2">Your Hourly Labor Rate ($)</label>
+                    <input type="number" id="hourlyRate" value="45" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-white focus:ring-2 focus:ring-emerald-500 outline-none transition-all">
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="flex flex-col gap-6">
+            <div class="glass-card p-6 rounded-2xl border-emerald-500/30">
+                <h2 class="text-xl font-semibold mb-4 text-slate-100">Your True Daily Cost</h2>
+                <div class="text-5xl font-bold text-emerald-400 mb-2">$<span id="dailyTotal">0.00</span></div>
+                <p class="text-slate-400 text-sm">This includes software fees + the cost of your time wasted on admin tasks.</p>
+                
+                <div class="mt-6 pt-6 border-t border-slate-700 space-y-3">
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-400">Monthly Software Overhead:</span>
+                        <span id="monthlySoft" class="font-mono">$0.00</span>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span class="text-slate-400">Monthly Labor Leakage:</span>
+                        <span id="monthlyLabor" class="font-mono text-red-400">$0.00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card p-6 rounded-2xl">
+                <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-4">Market Comparison (Monthly)</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-200">Workyard ($15/user)</span>
+                        <span id="compWorkyard" class="font-bold text-emerald-400">$0</span>
+                    </div>
+                    <div class="w-full bg-slate-700 h-1.5 rounded-full">
+                        <div id="barWorkyard" class="bg-emerald-500 h-1.5 rounded-full" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-200">ServiceBridge (Est. Custom)</span>
+                        <span class="font-bold text-slate-400">$$$ High</span>
+                    </div>
+                    
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-200">Lumber (Enterprise)</span>
+                        <span class="font-bold text-slate-400">Contact Sales</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="max-w-5xl w-full mt-16 mb-8">
+        <div class="bg-gradient-to-br from-emerald-900/40 to-slate-900 p-8 rounded-3xl border border-emerald-500/20 text-center">
+            <h2 class="text-2xl font-bold mb-4">Scale Smarter, Not More Expensive</h2>
+            <p class="text-slate-300 mb-8 max-w-2xl mx-auto">Don't let enterprise software eat your margins. Get a streamlined system designed for solo service pros.</p>
+            
+            <div class="flex flex-col md:flex-row gap-4 justify-center items-center">
+                <a href="https://veliqaailab.gumroad.com/l/fqvmti" class="bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-bold py-3 px-8 rounded-full transition-all transform hover:scale-105 w-full md:w-auto">
+                    Get Veliqa Client OS ($19 One-Time)
+                </a>
+                <a href="https://veliqa-free-tools.veliqa-official1.workers.dev/" class="text-emerald-400 hover:text-emerald-300 font-semibold underline decoration-2 underline-offset-4">
+                    More Free Tools
+                </a>
+            </div>
+            
+            <p class="mt-8 text-slate-500 text-sm">
+                © 2026 Veliqa AI Lab. All rights reserved.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        const userCount = document.getElementById('userCount');
+        const monthlySpend = document.getElementById('monthlySpend');
+        const adminHours = document.getElementById('adminHours');
+        const hourlyRate = document.getElementById('hourlyRate');
+
+        const userCountVal = document.getElementById('userCountVal');
+        const adminHoursVal = document.getElementById('adminHoursVal');
+        
+        const dailyTotal = document.getElementById('dailyTotal');
+        const monthlySoft = document.getElementById('monthlySoft');
+        const monthlyLabor = document.getElementById('monthlyLabor');
+        const compWorkyard = document.getElementById('compWorkyard');
+        const barWorkyard = document.getElementById('barWorkyard');
+
+        function calculate() {
+            const users = parseInt(userCount.value);
+            const spend = parseFloat(monthlySpend.value) || 0;
+            const hours = parseInt(adminHours.value);
+            const rate = parseFloat(hourlyRate.value) || 0;
+
+            userCountVal.innerText = users;
+            adminHoursVal.innerText = hours + ' hrs';
+
+            const laborCostMonthly = hours * 4 * rate;
+            const totalMonthly = spend + laborCostMonthly;
+            const totalDaily = totalMonthly / 30;
+
+            dailyTotal.innerText = totalDaily.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            monthlySoft.innerText = '$' + spend.toLocaleString();
+            monthlyLabor.innerText = '$' + laborCostMonthly.toLocaleString();
+
+            const workyardCost = users * 15;
+            compWorkyard.innerText = '$' + workyardCost.toLocaleString();
+            
+            // Simple bar logic relative to a $1000 max for visual
+            const barWidth = Math.min((workyardCost / 1000) * 100, 100);
+            barWorkyard.style.width = barWidth + '%';
+        }
+
+        [userCount, monthlySpend, adminHours, hourlyRate].forEach(input => {
+            input.addEventListener('input', calculate);
+        });
+
+        // Initial calculation
+        calculate();
+    </script>
+</body>
+</html>
